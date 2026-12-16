@@ -1,0 +1,53 @@
+# Print once and change the destination
+
+[SwitchQR scope](index.md) · The first usable release ends with the original file test.
+
+## First release
+
+### 6. Static website QR · planned · needs a decision
+
+Let a guest enter a URL on `/`, compare Static and Editable, and download a working code without signing in. Explain why a printed Static code cannot change. (basis: Brief §§2, 4 and 9. A real download is the shortest path to a useful result)
+
+**Done when:** Static is the default. PNG at 512, 1024 or 2048 px and SVG decode to the entered URL without a database. PNG defaults to 1024 px. The preview preserves a four module clear margin and handles missing or invalid input.
+
+- [ ] Design it (spec): `/architect static website qr`
+
+### 7. Editable draft and demo entry · planned · needs a decision
+
+Keep an eligible website draft through login or signup. Make demo entry explicit and ask for confirmation on return. (basis: Brief §4. The draft lifetime and return flow need a decision)
+
+**Done when:** The visitor sees the restored draft and a clear demo badge without a password prompt. Preview downloads stay blocked until creation. Completion, abandonment and expiry clear the draft.
+
+- [ ] Design it (spec): `/architect editable draft and demo entry`
+
+### 8. Create an editable code · planned · needs a decision
+
+Let Anita name her code **Table menu** and save it once. The QR encodes a stable address under the configured origin, separate from the destination. (basis: Brief §§2, 4, 6 and 7. Concurrent creation and slot allocation share one limit)
+
+**Done when:** One confirmation issues one `/r/:slug` even on retry. Only valid HTTP or HTTPS targets are saved. Unsafe or looping targets are rejected without fetching them. Three retained Free codes fill the quota even when paused. A fourth draft survives refusal. PNG and SVG encode the same link and carry a demo warning in the export flow.
+
+- [ ] Design it (spec): `/architect create an editable code`
+
+### 9. Public redirects and recorded scans · planned · needs a decision
+
+Open the saved destination directly for signed out visitors. Keep forwarding independent of billing and of failures to record a scan. (basis: Brief §7 and RFC 9110 and 9111. The counting rule comes from the brief)
+
+**Done when:** Active links return `302` with `Cache-Control: no-store`. Each active GET increments the daily UTC total once, including concurrent requests. HEAD, previews, downloads and health checks add none. A count failure leaves forwarding intact and reports the error without sensitive data. Unknown links return 404 and storage outages return a temporary error.
+
+- [ ] Design it (spec): `/architect public redirects and recorded scans`
+
+### 10. Find a saved code · planned · needs a decision
+
+Give the owner a small My QR codes list with a create action and a way back to the editor after restarting. (basis: Brief §§3, 4 and 9. A small owner list makes the first release reusable)
+
+**Done when:** The empty state leads to creation. The list shows only the current account’s editable codes, their status, usage and totals. A second demo account cannot open or change them.
+
+- [ ] Design it (spec): `/architect find a saved code`
+
+### 11. Change a printed destination · planned · needs a decision
+
+Show the permanent address beside the current and proposed destinations. A failed save leaves the last working destination in place. (basis: Your week one success measure and brief §§4, 7 and 9. This is the first release test)
+
+**Done when:** Decode the first download once. A visitor who is signed out reaches A. Save B, recreate the app with its data and open the same decoded URL again. It reaches B, the count rises by exactly two across both visits and the original file stays untouched.
+
+- [ ] Design it (spec): `/architect change a printed destination`

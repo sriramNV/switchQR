@@ -1,0 +1,47 @@
+# Foundations
+
+[SwitchQR scope](index.md) · One working local app and one saved record.
+
+## Foundation
+
+### 1. Stack and architecture · planned · needs a decision
+
+Keep the architecture you selected in the brief. One application process serves the exported site, account operations, redirects and health checks on one origin. (basis: Brief §§6 and 8. The remaining decision is how to package and configure the two modes)
+
+**Done when:** A clean workspace builds and boots locally without cloud keys. The first packaged build serves the homepage and `/health` on one port. Shared contracts keep private settings on the server.
+
+- [ ] Decide the stack (spec): `/architect stack and architecture`
+
+### 2. Coding standards and tooling · planned
+
+Capture conventions from the runnable project so every change can be checked the same way. (basis: Brief §10. Capture conventions after the scaffold exists)
+
+**Done when:** The root project guide reflects the actual workspace. Commands for development, formatting, lint, type checks, tests, site export and server compilation work from the root.
+
+- [ ] Capture conventions and tooling: `/audit`
+
+### 3. Data model · planned · needs a decision
+
+Keep the public short name (slug) separate from the internal record ID. Give each editable code one owner and a permanent identity. (basis: Brief §§2, 6 and 7. Identity and ownership underpin every later change)
+
+**Done when:** Ownership, unique slugs, saved designs, changes, plan rights, selected slots and daily UTC totals survive restart. Slugs are never reused. Static content stays outside storage.
+
+- [ ] Design it (spec): `/architect data model`
+
+### 4. Design system · planned · needs a decision
+
+Use English and aim for WCAG 2.2 AA. Put the real QR preview and the next action first. Keep the visual direction in §5. (basis: Your accessibility choice, brief §5 and WCAG 2.2. The target is distinct from a completed audit)
+
+**Done when:** The shared controls support keyboard use, visible focus, contrast, reduced motion, clear errors and 44 px touch targets. Forms and previews work at 360, 768 and 1440 px.
+
+- [ ] Design it (spec): `/architect design system`
+
+## Skeleton
+
+### 5. Persistent demo workspace · planned
+
+Prove the packaged app can load a real account before adding QR creation. (basis: Brief §§6, 8 and 9. This first round trip uses the foundation decisions)
+
+**Done when:** A fresh local start shows an empty Free workspace. The separate sample workspace labels synthetic history and includes a paused code. A saved display name survives container recreation with the same volume. Health checks leave data unchanged and unknown routes give the correct errors.
+
+- [ ] Build it: `/develop persistent demo workspace`
