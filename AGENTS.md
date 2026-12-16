@@ -1,5 +1,10 @@
 # SwitchQR
 
+## Automatic workflow
+Read [the project policy](docs/lifecycle.md) and [the engineering guide](workflow-guide.md) before lifecycle work. For ordinary implementation requests use `node workflow.mjs status`, then `next`, `add`, `fix` or `resume` as appropriate. Use `run` for an explicit backlog request. A runner stage executes only its assigned skill and returns evidence. Never start a nested run.
+
+The owner delegates routine decisions, local edits, tests, fixes, reviews, documentation, status updates and local milestone commits. Apply the defaults in the policy instead of repeating skill questionnaires. Ask only about material exceptions or actions that lack authorization. Respect explicit limits such as a request for review only.
+
 ## Stack
 <to be filled>
 
@@ -39,7 +44,7 @@ These are agreed checks to configure after scaffolding. Confirm actual commands 
 * Follow [the handover checks](docs/scope/delivery.md) and brief §9. Hosted builds reject demo access. Keep live billing off. Leave hosted checks pending until verified in a configured test environment.
 
 ## Commands
-Application scripts are pending. After the scaffold, verify the root install, development, lint, format, type check, test, export and build commands. Check `docker compose up --build` from a clean checkout before documenting it as working.
+`node workflow.mjs check` validates the scope and closure evidence. `node --test scripts/lifecycle/workflow.test.mjs` tests orchestration. Application scripts are pending. Check `docker compose up --build` from a clean checkout before documenting it as working.
 
 ## Git
 - integration: on
