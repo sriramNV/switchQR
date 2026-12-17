@@ -6,7 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-**Validation.** A clean local Docker build passed all four foundation criteria on Node `24.24.0` and pnpm `10.32.1`. The local build and 41 regression tests passed, including Docker and Edge checks for routing, keyboard navigation, volume retention, and clean shutdown. The export checks confirmed that the browser build excludes a synthetic private setting. Workflow fixtures requiring Git writes were skipped. Hosted image startup was checked locally. Hosted integration remains pending. [Verification steps](docs/specs/0001-stack-and-architecture/verify.md) · [Independent review](docs/reviews/2026-12-17-feat-workflow-automation-923ed077-2.md)
+**Validation.** A clean local Docker build passed all four foundation criteria on Node `24.24.0` and pnpm `10.32.1`. The local build and 41 regression tests passed, including Docker and Edge checks for routing, keyboard navigation, volume retention, and clean shutdown. The export checks confirmed that the browser build excludes a synthetic private setting. The test worker skipped fixtures that write to Git. The coordinator then ran all 20 workflow and runtime tests, including those fixtures, and all passed. Hosted image startup was checked locally. Hosted integration remains pending. [Verification steps](docs/specs/0001-stack-and-architecture/verify.md) · [Independent review](docs/reviews/2026-12-17-feat-workflow-automation-923ed077-2.md)
 
 **Rollback.** You can stop the demo with `docker compose stop app` from the same Compose project and keep its named volume. To roll back the source, use the prior revision `923ed07`, which predates the application scaffold. This milestone has no database migration to reverse.
 
