@@ -1,0 +1,317 @@
+{
+  "item": {
+    "id": 1,
+    "name": "Stack and architecture",
+    "phase": "Foundation",
+    "status": "planned",
+    "entry": "architect",
+    "path": "docs/scope/foundation.md",
+    "heading": "1. Stack and architecture · planned · needs a decision"
+  },
+  "base": "923ed0778ab18e1f2da10055fc4e0c76ea54a4ec",
+  "branch": "feat/workflow-automation",
+  "author": "gpt-6.2-sol",
+  "reviewer": "gpt-6.3-astra",
+  "history": [
+    {
+      "status": "blocked",
+      "summary": "The local Windows runtime could not open the required policy, scope, brief, or architect skill. The architecture spec and scope link are still pending.",
+      "evidence": [
+        "PowerShell and the Node REPL both failed on retry because the Windows app runtime provisioning service was unavailable.",
+        "The escalated read failed because the approval request could not be created.",
+        "No files were changed, no validation ran, and the runner was not started."
+      ],
+      "stage": "architect",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-16T17:24:09.095Z"
+    },
+    {
+      "status": "blocked",
+      "summary": "The Windows runtime could not open the required project files or architect skill. The architecture spec, numbered acceptance criteria, build plan, and scope link remain pending.",
+      "evidence": [
+        "PowerShell and the Node REPL both failed because the Windows app runtime provisioning service was unavailable.",
+        "The escalated read failed when the tool could not create an approval request.",
+        "No files changed, no validation ran, and the runner was not started."
+      ],
+      "stage": "architect",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-16T17:26:00.505Z"
+    },
+    {
+      "status": "pass",
+      "summary": "Recorded the SwitchQR stack and architecture decision. One NestJS process will serve the static Next.js site, API, health check and redirects. Separate build targets keep the local SQLite demo independent of cloud credentials and exclude demo access from the hosted Supabase package.",
+      "evidence": [
+        "docs/specs/0001-stack-and-architecture.md defines four acceptance criteria and three mapped build steps.",
+        "docs/scope/foundation.md links the spec, marks the architecture decision complete and lists /develop as the next stage.",
+        "Local validation passed for all 28 scope entries, the reciprocal links, the acceptance criteria mapping and whitespace.",
+        "Application builds and runtime checks remain pending for the scaffold. Hosted checks require a configured beta environment."
+      ],
+      "stage": "architect",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-16T17:30:51.084Z"
+    },
+    {
+      "status": "blocked",
+      "summary": "The Windows runtime could not open the required project files or develop skill. The packaged app scaffold, verification steps, and scope update remain pending.",
+      "evidence": [
+        "PowerShell and the Node REPL both failed because the Windows app runtime provisioning service was unavailable.",
+        "The escalated read failed because the approval request could not be created.",
+        "No files changed, no checks ran, and the runner was never started."
+      ],
+      "stage": "develop",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-17T04:42:43.810Z"
+    },
+    {
+      "status": "blocked",
+      "summary": "The Windows runtime blocked access to the project files and develop skill. Item 1’s packaged app scaffold, verification steps, and scope update remain pending.",
+      "evidence": [
+        "PowerShell and the Node REPL both failed to start because the Windows app runtime provisioning service was unavailable.",
+        "The escalated read could not start because the approval request failed.",
+        "No files changed, no verification ran, and the workflow runner was never started."
+      ],
+      "stage": "develop",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-17T04:43:39.158Z"
+    },
+    {
+      "status": "pass",
+      "summary": "Completed the item 1 scaffold. The local Docker Compose package builds from the frozen lockfile and serves the site and health endpoint from one NestJS process. Saved verification steps and advanced the scope to /check verify. Final closure remains with /sync.",
+      "evidence": [
+        "The frozen install, workspace build, and all three configuration tests passed. A clean Compose build ran one nonroot Node 24.24.0 process at 127.0.0.1:3000.",
+        "The homepage, seven referenced assets, health JSON, and page, asset, API, and redirect 404s returned the expected responses. Edge confirmed visible keyboard focus and no horizontal overflow at 360, 768, and 1440 px.",
+        "The synthetic database value was absent from the browser export. The web and shared dependency graphs excluded the API. Invalid startup settings exited with status 1 without exposing their values, and the named volume retained its marker across recreation.",
+        "The default hosted image built locally, excluded demo code and storage, and rejected missing configuration and demo mode. Hosted integration checks remain pending.",
+        "Saved evidence in docs/specs/0001-stack-and-architecture/verify.md and validated all 28 scope entries."
+      ],
+      "stage": "develop",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-17T05:07:24.303Z"
+    },
+    {
+      "status": "pass",
+      "summary": "All four acceptance criteria for SwitchQR item 1 passed against the local Docker package. Hosted integration checks remain pending.",
+      "evidence": [
+        "AC-1 met. From a clean source copy of the working tree based on 923ed07, `docker compose -p switchqr-verify-0001 up --build -d` started the demo without cloud settings. `docker compose -p switchqr-verify-0001 build --no-cache app` reran the frozen install with pnpm 10.32.1. Compose `ps`, `top app`, and `exec -T app node -p` confirmed one Node v24.24.0 process at UID 1000 on 127.0.0.1:3000.",
+        "AC-2 met. `node verify-http.mjs` confirmed HTTP 200 for the homepage and all seven referenced assets, the expected cache headers, and two health responses of `{\"status\":\"ok\"}`. Unknown pages returned the exported HTML 404, missing assets returned plain 404s, `/api` and `/api/missing` returned JSON `NOT_FOUND`, and GET and HEAD on `/r` and `/r/missing` returned 404 with `no-store`.",
+        "AC-2 browser checks passed. `node verify-browser.mjs` in Chromium verified visible keyboard focus, Enter navigation, and no horizontal overflow on the homepage and 404 at 360, 768, and 1440 px in light and dark modes. Edge aborted navigation. Chromium captured 12 screenshots in `test-results/item-0001-runtime/`.",
+        "AC-3 met. `pnpm install --frozen-lockfile --offline --store-dir D:/.pnpm-store`, `pnpm test`, and `pnpm build` passed. The web build consumed the shared public export. Both `pnpm --filter <package> list --depth Infinity --json` graphs and the source import scan excluded API code. `rg -a -l --fixed-strings` found zero matches for the synthetic `DATABASE_URL` value in `apps/web/out`.",
+        "AC-4 met. `docker compose -p switchqr-verify-0001 run --rm --no-deps -e <setting=value> app` exited 1 separately for invalid `PORT` and `PUBLIC_ORIGIN`, naming each setting and redacting its value. The running container used `http://localhost:3000` and mounted the named volume at `/app/data`. The marker survived `docker compose -p switchqr-verify-0001 up -d --force-recreate --wait app`, and the HTTP checks passed again.",
+        "Local hosted image check passed. `docker build -t switchqr-verify-0001-hosted .` and `docker run --rm --network none` confirmed the image excluded the demo entry point and data directory and exited 1 for missing configuration and for `APP_MODE=demo`.",
+        "`docker compose -p switchqr-verify-0001 stop app` stopped the disposable service. Docker reported container exit 137 during cleanup. The volume and health checks had already passed after recreation."
+      ],
+      "stage": "verify",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-17T05:15:11.981Z"
+    },
+    {
+      "status": "pass",
+      "summary": "Added and ran regression tests for all four local acceptance criteria for SwitchQR item 1. All 35 tests passed.",
+      "evidence": [
+        "`pnpm test` passed 5 configuration tests covering demo defaults, port bounds, invalid settings, and hosted startup rules.",
+        "`pnpm test:export` passed 2 tests. The workspace built successfully, the web and shared packages had no dependency path into the API, and the synthetic database value was absent from the export.",
+        "`pnpm test:packaged` passed 23 tests, including 12 Chromium cases. It verified one nonroot Node process on loopback, HTTP and cache behavior, keyboard navigation, retained storage, and hosted image rejection of demo mode.",
+        "`node --test scripts/lifecycle/runtime.test.mjs` passed 5 tests, including the new case for a policy failure after a transient startup error.",
+        "The frozen offline pnpm install and `git diff --check` passed on Windows with Node 24.24.0 and pnpm 10.32.1, from a working tree based on `923ed07`.",
+        "`scripts/lifecycle/workflow.test.mjs` was skipped because its fixtures write Git repositories. Hosted integration checks remain pending."
+      ],
+      "stage": "test",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-17T05:22:57.415Z"
+    },
+    {
+      "status": "pass",
+      "summary": "Local checks passed",
+      "evidence": [
+        "pnpm run test",
+        "pnpm run build"
+      ],
+      "stage": "gates",
+      "model": "local",
+      "at": "2026-12-17T05:23:50.445Z"
+    },
+    {
+      "status": "fix",
+      "summary": "Changes requested. The scaffold meets the main architecture goals, but batch recovery can stop prematurely and exported error pages can return HTTP 200. Two additional test maintenance issues need attention.",
+      "evidence": [
+        "Major · workflow.mjs:279–286. An initial preflight failure saves the batch before state.limit is assigned. Resume loads no catalog rows and defaults the limit to one, stopping a multi item batch after its first milestone. Save the original limit before preflight and test successful batch recovery.",
+        "Major · apps/api/src/site/presentation/serve-site.ts:45–50. The static middleware serves exported error documents as successful pages. A local in memory probe reproduced HTTP 200 with the Page not found heading for /404, /404/, /404.html, /_not-found and /_not-found/. Return HTTP 404 for these paths and add packaged regression cases.",
+        "Minor · tests/foundation/package.test.mjs:59–61,229–240. Each run creates a unique Compose project and hosted image, but cleanup only stops the application. Containers, networks, volumes and image tags accumulate. Add cleanup scoped to the disposable test resources.",
+        "Minor · package.json:11–13 and workflow.mjs:60–61. Neither gate sequence invokes test:export, so AC-3 dependency and private value regressions can pass automated checks. Include the export suite in the required checks.",
+        "Reviewed all 47 changed files plus the lockfile against HEAD 923ed07, including untracked files. Separate entry points, configuration redaction and keyboard coverage are strengths.",
+        "All 10 configuration and runtime tests passed under Node 24.24.0 with read only permissions. git diff --check HEAD passed. Docker, browser and Git fixture suites were not rerun during this review. Hosted integration remains pending."
+      ],
+      "stage": "review",
+      "model": "gpt-6.3-astra",
+      "at": "2026-12-17T05:25:29.952Z",
+      "source": "12acd82803d2cf844ca9f8512bced6bdd0367e19ccf09f07d68f238e49866b3a"
+    },
+    {
+      "status": "pass",
+      "summary": "Fixed all four review findings. Batch runs preserve their limit across preflight failures, exported error pages return HTTP 404, both gate sequences require `test:export`, and packaged test cleanup targets only resources created by the suite.",
+      "evidence": [
+        "An in-memory run reproduced the premature stop. After the fix, both current and legacy checkpoints resumed and completed both active milestones. Added regression cases for both checkpoint formats.",
+        "The rebuilt NestJS app returned 404 for direct error page GET, HEAD, and Range requests. The same probe verified the homepage, seven assets, health, and the API, asset, and redirect error responses. Added packaged regression cases.",
+        "All 10 configuration and runtime tests and both export tests passed under Node 24.24.0 and pnpm 10.32.1. A gate probe confirmed that both sequences invoke `test:export`.",
+        "Simulated successful and failed Compose startup to verify scoped cleanup commands. Docker daemon access was denied, so the packaged suite and actual cleanup remain unverified. The Git fixture suite was skipped because it writes repositories. Hosted checks remain pending."
+      ],
+      "stage": "debug",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-17T05:31:29.082Z"
+    },
+    {
+      "status": "pass",
+      "summary": "SwitchQR item 1 met all four acceptance criteria against a fresh local Docker build of the working tree based on 923ed07. Hosted integration remains pending.",
+      "evidence": [
+        "AC-1 met. From a clean source copy, `docker compose -p switchqr-verify-b199db25 up --build -d --wait` started without cloud settings. Compose `ps`, `port app 3000`, `top app`, and `exec -T app node -p` confirmed one Node v24.24.0 server at UID 1000 on 127.0.0.1:3000. A fresh `pnpm install --frozen-lockfile --offline` installed 145 packages with pnpm 10.32.1 inside a network-disabled build container.",
+        "AC-2 met. `node verify-http.mjs` observed HTTP 200 for the homepage and all seven referenced assets, the expected cache headers, and two `/health` responses of `{\"status\":\"ok\"}`. Unknown pages and direct error page requests returned HTML 404, including HEAD and Range checks. Missing assets returned plain 404, unknown API routes returned JSON `NOT_FOUND`, and redirect GET and HEAD requests returned 404 with `no-store`.",
+        "AC-2 browser checks passed. `node verify-browser.mjs` confirmed visible keyboard focus, Enter navigation, and no horizontal overflow on the homepage and 404 page at 360, 768, and 1440 px in light and dark modes. Minimum measured text contrast was 6.09:1. Twelve screenshots are in `.switchqr/verify-b199db25/screenshots/`.",
+        "AC-3 met. `node /verify-export.mjs` ran `pnpm run build` with a synthetic `DATABASE_URL` inside the network-disabled container. The homepage used the shared public health contract, and 27 exported files contained zero matches for the synthetic value. Both `pnpm --filter <package> list --depth Infinity --json` graphs and the source import scan found no path into the API.",
+        "AC-4 met. `pnpm test` passed all five configuration tests. `docker compose run -T --rm --no-deps -e <setting=value> app` exited 1 separately for invalid `PORT` and `PUBLIC_ORIGIN`, naming each setting and suppressing its value. The running container used `http://localhost:3000` and mounted a named volume at `/app/data`. `docker compose up -d --no-build --force-recreate --wait app` created a new container, retained the marker, and passed the HTTP probe again.",
+        "The local hosted image built with `docker build` and ran with `docker run --rm --network none`. It omitted the demo entry point and `/app/data` and exited 1 for missing configuration and for `APP_MODE=demo`.",
+        "The Windows pnpm launcher and sandboxed loopback attempts failed. The successful reruns used pinned pnpm inside Docker and approved local HTTP and Chromium commands. `docker compose stop app` stopped the disposable service, which Docker reported as exit 137. The packaged suite’s resource removal hook was outside this run. The scope and verification checkboxes were left for the runner."
+      ],
+      "stage": "verify",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-17T05:48:44.018Z"
+    },
+    {
+      "status": "pass",
+      "summary": "39 local tests passed. Added three regressions covering conditional and range requests to exported 404 pages and enforcement of the export suite in both gate sequences.",
+      "evidence": [
+        "`node .switchqr/pnpm-bootstrap/node_modules/pnpm/bin/pnpm.cjs run test:packaged` passed 25 tests with Docker and Edge, including 12 keyboard cases, retained volume data, scoped cleanup, and hosted image startup rules.",
+        "`pnpm.cmd run test` passed 5 configuration tests. `pnpm.cmd run test:export` passed both AC-3 tests after selecting the pinned pnpm launcher. Node 24.24.0 and pnpm 10.32.1, working tree based on `923ed07`.",
+        "`node --test scripts/lifecycle/runtime.test.mjs` passed 5 tests. `node --test --test-name-pattern='the required checks enforce the export suite' scripts/lifecycle/workflow.test.mjs` passed both new gate tests.",
+        "An in-memory probe using `node --input-type=module -` verified that current and legacy batch checkpoints both resume and complete two milestones. The remaining workflow fixtures require Git writes and were skipped.",
+        "`git diff --check HEAD` passed. Hosted integration remains pending. Scope closure remains with sync."
+      ],
+      "stage": "test",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-17T10:36:59.666Z"
+    },
+    {
+      "status": "pass",
+      "summary": "Local checks passed",
+      "evidence": [
+        "pnpm run test",
+        "pnpm run build",
+        "pnpm run test:export"
+      ],
+      "stage": "gates",
+      "model": "local",
+      "at": "2026-12-17T10:38:02.146Z"
+    },
+    {
+      "status": "fix",
+      "summary": "Changes requested. All four previous findings are resolved. One AC-2 routing defect remains, and container shutdown needs attention.",
+      "evidence": [
+        "Major · apps/api/src/site/presentation/serve-site.ts:81–82. Every extension is classified as an asset. An in-memory NestJS probe with Accept: text/html returned plain text 404s for /gone.html and /old/index.html, omitting the required recovery page. Treat HTML documents as pages and add packaged regression cases.",
+        "Minor · apps/api/src/bootstrap.ts:38–42. Both earlier Docker verification runs reported exit 137 during shutdown. The initialized app registered zero SIGTERM listeners. Add graceful shutdown handling and verify the container exits before Docker forces termination.",
+        "Confirmed the previous batch recovery, error document, cleanup and export gate fixes. Direct error documents returned HTML 404 for GET, HEAD and Range probes.",
+        "Reviewed 48 changed files plus the lockfile against HEAD 923ed07, including untracked files. Separate build entry points and configuration redaction are strengths.",
+        "All 12 configuration, runtime and selected gate tests passed under Node 24.24.0 with read only permissions. git diff --check HEAD passed. Docker, browser, build and Git fixture suites were not rerun. Hosted integration remains pending."
+      ],
+      "stage": "review",
+      "model": "gpt-6.3-astra",
+      "at": "2026-12-17T10:40:00.960Z",
+      "source": "c160ccb15594e576fb67c105e81511c3ef812caa50531ab9fa714479a690e063"
+    },
+    {
+      "status": "pass",
+      "summary": "Fixed both item 1 review findings. Missing HTML pages now return the exported recovery page with HTTP 404. NestJS handles SIGTERM and exits cleanly.",
+      "evidence": [
+        "The same Docker probe returned plain text for `/gone.html` and `/old/index.html` before the fix and the HTML recovery page afterward. Missing assets still returned plain text 404s.",
+        "Docker stop went from exit 137 after 3.14 seconds to exit 0 in 244 ms.",
+        "All 26 packaged tests passed, including regressions for missing HTML pages, missing assets under `/_next`, and clean Compose shutdown.",
+        "Both export tests passed with pinned pnpm 10.32.1 after correcting the Windows launcher path. Ten configuration and runtime tests and two gate tests also passed.",
+        "Workflow fixtures that write Git repositories were skipped. Hosted integration remains pending."
+      ],
+      "stage": "debug",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-17T10:44:42.743Z"
+    },
+    {
+      "status": "pass",
+      "summary": "All four acceptance criteria passed on a fresh local Docker build of the working tree based on `923ed07`. Hosted integration remains pending.",
+      "evidence": [
+        "AC-1 passed. `docker compose -f docker-compose.yml -p switchqr-verify-astra-1045 up --build -d --wait` started from a clean source copy without cloud settings. Compose `ps`, `top app`, `port app 3000`, and `exec -T app node -p` confirmed one Node v24.24.0 server at UID 1000 on `127.0.0.1:3000`. The network disabled build container completed `pnpm install --frozen-lockfile --offline` with pnpm 10.32.1 after the Windows install hit a symlink permission error.",
+        "AC-2 passed. `node verify-http.mjs` returned HTTP 200 for the homepage and all seven referenced assets, with HTML revalidation and immutable asset caching. Both `/health` requests returned `{\"status\":\"ok\"}`. Unknown pages and direct error documents returned the exported HTML 404. Missing assets returned plain 404, unknown API routes returned JSON `NOT_FOUND`, and redirect GET and HEAD returned 404 with `no-store`. `curl.exe` with `Accept: text/html` confirmed that `/gone.html` and `/old/index.html` now return HTML 404.",
+        "AC-2 browser checks passed. `node verify-browser.mjs` drove Edge at 360, 768, and 1440 px in light and dark modes. Both pages had visible keyboard focus, working Enter navigation, and zero horizontal overflow. Minimum measured text contrast was 6.09:1. Twelve screenshots are in `.switchqr/verify-astra-1045/screenshots/`.",
+        "AC-3 passed. `node /verify-export.mjs` ran `pnpm run build` with a synthetic `DATABASE_URL` inside the network disabled build container. The homepage used the shared public health contract. The probe found zero matches in 27 exported files, and `pnpm --filter <package> list --depth Infinity --json` and source import checks found no API path from web or shared.",
+        "AC-4 passed. `pnpm test` passed all five configuration cases. Compose `run -T --rm --no-deps -e <setting=value> app` exited 1 separately for invalid `PORT` and `PUBLIC_ORIGIN`, naming each setting and redacting its input. Container inspection confirmed default origin `http://localhost:3000` and the named volume at `/app/data`. Compose `up -d --no-build --force-recreate --wait app` replaced the container, retained the marker, and passed the HTTP probe again. Compose `stop -t 3 app` completed in 310 ms with container exit 0.",
+        "Local hosted image checks passed. `docker build -t switchqr-verify-astra-1045-hosted .` and `docker run --rm --network none` confirmed the hosted entry point, absence of the demo entry point and data directory, and exit 1 for missing hosted configuration and for `APP_MODE=demo`. Scope and verification checkboxes are left for the runner."
+      ],
+      "stage": "verify",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-17T10:47:52.802Z"
+    },
+    {
+      "status": "pass",
+      "summary": "All 41 local regression tests passed across the four acceptance criteria and lifecycle checks. Added a packaged regression for HEAD requests to missing HTML pages.",
+      "evidence": [
+        "`node .switchqr/pnpm-bootstrap/node_modules/pnpm/bin/pnpm.cjs run test:packaged` passed 27 tests with local Docker and Edge. The new case verified HTTP 404, HTML recovery headers, and an empty body. Compose shutdown exited with code 0, and the suite removed its disposable resources.",
+        "With pinned pnpm 10.32.1 first on PATH, `pnpm.cmd run test:export` passed both tests, including the workspace build and private setting exclusion. The initial attempt selected the global pnpm launcher for the nested build and failed.",
+        "`node .switchqr/pnpm-bootstrap/node_modules/pnpm/bin/pnpm.cjs run test` passed all 5 configuration tests. `node --test scripts/lifecycle/runtime.test.mjs` passed all 5 runtime tests.",
+        "`node --test --test-name-pattern 'the required checks enforce the export suite' scripts/lifecycle/workflow.test.mjs` passed both gate tests. A separate in-memory `node --input-type=module -` probe passed both batch checkpoint cases without Git writes. Workflow fixtures requiring Git writes were skipped.",
+        "`git diff --check HEAD` passed. Tests ran on Windows with Node 24.24.0 from the working tree based on `923ed07`. Hosted integration remains pending."
+      ],
+      "stage": "test",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-17T10:51:26.303Z"
+    },
+    {
+      "status": "pass",
+      "summary": "Local checks passed",
+      "evidence": [
+        "pnpm run test",
+        "pnpm run build",
+        "pnpm run test:export"
+      ],
+      "stage": "gates",
+      "model": "local",
+      "at": "2026-12-17T10:52:26.591Z"
+    },
+    {
+      "status": "pass",
+      "summary": "Approved. All six previous findings are resolved. No remaining actionable defects found.",
+      "evidence": [
+        "Reviewed 49 changed files plus the lockfile against HEAD 923ed07, including untracked files.",
+        "All 12 selected configuration, runtime and gate tests passed under Node 24.24.0. Strict TypeScript checks passed for all three workspaces. git diff --check HEAD passed.",
+        "In memory NestJS checks confirmed HTML 404 recovery for missing pages, correct direct error document responses, seven working assets, health and reserved route behavior, and SIGTERM registration.",
+        "Confirmed batch recovery, export gate enforcement and scoped Docker cleanup in the implementation and regression tests.",
+        "Separate demo and hosted entry points, configuration redaction and keyboard coverage are strengths.",
+        "Docker, browser, export build and Git fixture suites were not rerun during this review. Earlier local verification covers the packaged application. Hosted integration remains pending."
+      ],
+      "stage": "review",
+      "model": "gpt-6.3-astra",
+      "at": "2026-12-17T10:54:37.192Z",
+      "source": "20d8ff9cffa4d0804faa00b806807f39586c537421380320ab545b78d015598f"
+    },
+    {
+      "status": "pass",
+      "summary": "Drafted the local Unreleased entry in CHANGELOG.md for item 1, Stack and architecture.",
+      "evidence": [
+        "Documented packaged behavior and workflow changes from the working tree diff against 923ed07.",
+        "Recorded earlier local validation, including 41 passing regressions, skipped Git fixtures, and pending hosted integration.",
+        "Documented rollback to 923ed07 while retaining the Compose volume. Verified all three local links and checked changelog whitespace."
+      ],
+      "stage": "document",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-17T10:56:10.879Z"
+    },
+    {
+      "status": "pass",
+      "summary": "Item 1 is done. Spec 0001 is Accepted. Hosted integration remains pending.",
+      "evidence": [
+        "Marked item 1 done in the scope index and Foundation heading. Confirmed the spec link and checked all 8 scope boxes and 13 local verification boxes against recorded evidence.",
+        "Recorded pinned versions and current commands in AGENTS.md. Added context for the web, API and shared workspaces.",
+        "Validated all 28 scope entries, local links and whitespace. The source fingerprint still matches the approved review."
+      ],
+      "stage": "sync",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-17T10:58:28.407Z"
+    }
+  ],
+  "review": "docs/reviews/2026-12-17-feat-workflow-automation-923ed077-2.md",
+  "source": "20d8ff9cffa4d0804faa00b806807f39586c537421380320ab545b78d015598f"
+}

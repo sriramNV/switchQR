@@ -6,9 +6,9 @@ Read [the project policy](docs/lifecycle.md) and [the engineering guide](workflo
 The owner delegates routine decisions, local edits, tests, fixes, reviews, documentation, status updates and local milestone commits. Apply the defaults in the policy instead of repeating skill questionnaires. Ask only about material exceptions or actions that lack authorization. Respect explicit limits such as a request for review only.
 
 ## Stack
-<to be filled>
+The [architecture decision](docs/specs/0001-stack-and-architecture.md#proposed-stack) defines the stack. The scaffold pins Node.js `24.24.0`, pnpm `10.32.1` and strict TypeScript `5.9.3`. Next.js `16.2.6` App Router and React `19.2.6` build the static site. NestJS `11.1.16` with Express `5.2.1` and `@nestjs/serve-static` `5.0.4` serves it from one Node process. Docker and Compose package the demo. Playwright `1.58.2` drives browser checks.
 
-The [brief](docs/SwitchQR-build-brief.md) §6 defines the intended stack. Populate this section from the architecture spec once it exists. Confirm installed versions against workspace manifests.
+The [brief](docs/SwitchQR-build-brief.md) §6 defines the intended stack. SQLite, Drizzle, Supabase, Render, Tailwind CSS, shadcn/ui, `qr-code-styling`, Recharts, Vitest and the Razorpay adapter are planned for later work. Confirm installed versions against workspace manifests.
 
 ## Build approach
 Skateboard (prove the smallest usable website QR journey first, then expand it).
@@ -44,7 +44,9 @@ These are agreed checks to configure after scaffolding. Confirm actual commands 
 * Follow [the handover checks](docs/scope/delivery.md) and brief §9. Hosted builds reject demo access. Keep live billing off. Leave hosted checks pending until verified in a configured test environment.
 
 ## Commands
-`node workflow.mjs check` validates the scope and closure evidence. `node --test scripts/lifecycle/workflow.test.mjs` tests orchestration. Application scripts are pending. Check `docker compose up --build` from a clean checkout before documenting it as working.
+`node workflow.mjs check` validates the scope and closure evidence. `node --test scripts/lifecycle/runtime.test.mjs scripts/lifecycle/workflow.test.mjs` tests orchestration. Run `pnpm run build` to build the workspace, `pnpm test` for configuration, `pnpm run test:export` for the browser export boundary and `pnpm run test:packaged` for Docker and browser checks.
+
+From the repository root, `docker compose up --build` starts the demo on `127.0.0.1:3000`. See the [local package instructions](README.md#local-package) and [foundation verification steps](docs/specs/0001-stack-and-architecture/verify.md).
 
 ## Git
 - integration: on
@@ -59,5 +61,8 @@ MCP servers: Supabase (recommended for read only beta testing), Razorpay (recomm
 
 ## Context files
 <!-- Nested AGENTS.md files are listed here as they are created -->
+- [Web](apps/web/AGENTS.md) covers the static export.
+- [API](apps/api/AGENTS.md) covers server entry points, configuration and routing.
+- [Shared contracts](packages/shared/AGENTS.md) covers the public package boundary.
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._

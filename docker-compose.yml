@@ -1,0 +1,14 @@
+services:
+  app:
+    build:
+      context: .
+      target: demo
+    environment:
+      PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:-http://localhost:3000}"
+    ports:
+      - "${DEMO_BIND_ADDRESS:-127.0.0.1}:${DEMO_PUBLISHED_PORT:-3000}:3000"
+    volumes:
+      - demo-data:/app/data
+
+volumes:
+  demo-data:

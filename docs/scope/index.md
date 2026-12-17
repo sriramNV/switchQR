@@ -29,7 +29,7 @@ The dates are targets. Reserve time for GA checks throughout the week. If time r
 
 ## Plan by area
 
-* [Foundations](foundation.md) · 5 planned (items 1 to 5). One working local app and one saved record.
+* [Foundations](foundation.md) · 1 done, 4 planned (items 1 to 5). One working local app and one saved record.
 * [Print once and change the destination](printing.md) · 6 planned (items 6 to 11). The first usable release ends with the original file test.
 * [Keep links working after downgrade](plans.md) · 4 planned (items 12 to 15). The second checkpoint protects printed codes when a plan changes.
 * [Owner tools and public pages](workspace.md) · 8 planned (items 16 to 23). Add everyday management, other formats and reporting.
@@ -40,7 +40,7 @@ The dates are targets. Reserve time for GA checks throughout the week. If time r
 
 | # | Feature | Phase | Status |
 |---|---|---|---|
-| 1 | Stack and architecture | Foundation | planned |
+| 1 | Stack and architecture | Foundation | done |
 | 2 | Coding standards and tooling | Foundation | planned |
 | 3 | Data model | Foundation | planned |
 | 4 | Design system | Foundation | planned |

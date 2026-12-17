@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import childProcess, { execFileSync } from 'node:child_process';
+import fs, { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { catalog, plan, queue, read, tail } from './policy.mjs';
@@ -180,3 +181,80 @@ test('a blocked batch resumes at the interrupted stage and completes remaining w
   assert.deepEqual(calls, ['architect', 'develop', ...tail, 'audit', 'develop', ...tail]);
   run('check');
 });
+
+test('runtime preflight failure preserves the checkpoint and starts no worker', t => {
+  const { run, services, calls } = fixture(t);
+  services.preflight = () => { throw new Error('Runtime unavailable'); };
+  assert.throws(() => run('next'), /Runtime unavailable/);
+  const saved = JSON.parse(read('.switchqr/run.json'));
+  assert.deepEqual(saved.steps, ['architect', 'develop', ...tail]);
+  assert.deepEqual(saved.history, []);
+  assert.equal(saved.issue.summary, 'Runtime unavailable');
+  assert.deepEqual(calls, []);
+  assert.throws(() => run('resume'), /Runtime unavailable/);
+  assert.equal(JSON.parse(read('.switchqr/run.json')).snapshot, saved.snapshot);
+  assert.equal(git('rev-list', '--count', 'HEAD'), '1');
+});
+
+for (const legacy of [false, true]) {
+  test(`a batch resumes after preflight fails${legacy ? ' with an older checkpoint' : ''}`, t => {
+    const { run, services, calls } = fixture(t);
+    services.preflight = () => { throw new Error('Runtime unavailable'); };
+    assert.throws(() => run('run'), /Runtime unavailable/);
+    assert.deepEqual(calls, []);
+
+    const saved = JSON.parse(read('.switchqr/run.json'));
+    assert.equal(saved.limit, catalog().length + 1);
+    if (legacy) {
+      delete saved.limit;
+      write('.switchqr/run.json', JSON.stringify(saved));
+    }
+
+    delete services.preflight;
+    run('resume');
+    assert.deepEqual(calls, ['architect', 'develop', ...tail, 'audit', 'develop', ...tail]);
+    assert.equal(existsSync('.switchqr/run.json'), false);
+    run('check');
+  });
+}
+
+for (const status of ['planned', 'done']) {
+  test(`the required checks enforce the export suite with tooling ${status}`, (t) => {
+    const tasks = status === 'planned' ? ['test', 'build', 'test:export'] :
+      ['lint', 'format:check', 'typecheck', 'test', 'build', 'test:export', 'test:packaged'];
+    const files = {
+      [index]: `| 2 | Tooling | Foundation | ${status} |`,
+      [area]: `### 2. Tooling · ${status}`,
+      'package.json': JSON.stringify({ scripts: Object.fromEntries(tasks.map(task => [task, 'fixture'])) }),
+    };
+    const calls = [];
+    let exportStatus = 0;
+    t.mock.method(fs, 'existsSync', path => Object.hasOwn(files, path));
+    t.mock.method(fs, 'readdirSync', () => ['index.md', 'features.md']);
+    t.mock.method(fs, 'readFileSync', path => {
+      assert.ok(Object.hasOwn(files, path), `Unexpected read of ${path}`);
+      return files[path];
+    });
+    t.mock.method(childProcess, 'spawnSync', (program, args) => {
+      calls.push([program, args]);
+      return { status: args.at(-1) === 'test:export' ? exportStatus : 0 };
+    });
+    t.after(() => {
+      t.mock.restoreAll();
+      syncBuiltinESMExports();
+    });
+    syncBuiltinESMExports();
+
+    assert.deepEqual(main(['gates']), tasks.map(task => `pnpm run ${task}`));
+    assert.deepEqual(calls[0], [process.execPath, [
+      '--test', 'scripts/lifecycle/runtime.test.mjs', 'scripts/lifecycle/workflow.test.mjs',
+    ]]);
+    assert.deepEqual(calls.slice(1).map(([, args]) => args.at(-1)), tasks);
+
+    calls.length = 0;
+    exportStatus = 1;
+    assert.throws(() => main(['gates']), /failed \(1\)/);
+    assert.deepEqual(calls.slice(1).map(([, args]) => args.at(-1)),
+      tasks.slice(0, tasks.indexOf('test:export') + 1));
+  });
+}

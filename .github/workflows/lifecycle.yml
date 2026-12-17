@@ -19,7 +19,7 @@ jobs:
         run: node workflow.mjs check
       - name: Test coordinator before scaffolding
         if: ${{ hashFiles('package.json') == '' }}
-        run: node --test scripts/lifecycle/workflow.test.mjs
+        run: node --test scripts/lifecycle/runtime.test.mjs scripts/lifecycle/workflow.test.mjs
       - name: Check the packaged application and coordinator
         if: ${{ hashFiles('package.json') != '' }}
         run: |

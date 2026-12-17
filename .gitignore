@@ -14,3 +14,4 @@ test-results/
 .env.*
 !.env.example
 *.tsbuildinfo
+apps/web/next-env.d.ts

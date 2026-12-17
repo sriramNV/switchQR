@@ -4,13 +4,26 @@
 
 ## Foundation
 
-### 1. Stack and architecture · planned · needs a decision
+### 1. Stack and architecture · done
+
+<a id="stack-and-architecture"></a>
 
 Keep the architecture you selected in the brief. One application process serves the exported site, account operations, redirects and health checks on one origin. (basis: Brief §§6 and 8. The remaining decision is how to package and configure the two modes)
 
 **Done when:** A clean workspace builds and boots locally without cloud keys. The first packaged build serves the homepage and `/health` on one port. Shared contracts keep private settings on the server.
 
-- [ ] Decide the stack (spec): `/architect stack and architecture`
+**Spec** [0001. Stack and architecture](../specs/0001-stack-and-architecture.md)
+
+**Code** [web](../../apps/web), [API](../../apps/api), [shared contracts](../../packages/shared) and [image recipe](../../Dockerfile). [Verification steps](../specs/0001-stack-and-architecture/verify.md).
+
+- [x] Decide the stack (spec): `/architect stack and architecture`
+- [x] Scaffold from the decision: `/develop stack and architecture`
+  - [x] Boot the local package and verify that one origin serves the homepage, health and route errors (AC-1, AC-2).
+  - [x] Check browser and server boundaries, validated settings and the retained volume (AC-3, AC-4).
+- [x] Verify it: `/check verify stack and architecture`
+- [x] Test it: `/test stack and architecture`
+- [x] Review it (fresh model): `/check review stack and architecture`
+- [x] Document it: `/document stack and architecture`
 
 ### 2. Coding standards and tooling · planned
 

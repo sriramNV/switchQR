@@ -4,6 +4,7 @@ import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { catalog, plan, prompt, queue, read, requireThat, skillPath, stages, tail } from './scripts/lifecycle/policy.mjs';
+import { cliProgram, runtimePreflight, workerArgs } from './scripts/lifecycle/runtime.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const dir = '.switchqr';
@@ -53,11 +54,11 @@ function run(program, args, options = {}) {
   requireThat(result.status === 0, program + ' failed (' + (result.signal || result.status) + ')');
 }
 function gates(id) {
-  run(process.execPath, ['--test', 'scripts/lifecycle/workflow.test.mjs']);
+  run(process.execPath, ['--test', 'scripts/lifecycle/runtime.test.mjs', 'scripts/lifecycle/workflow.test.mjs']);
   requireThat(existsSync('package.json'), 'Application manifest missing');
   const scripts = JSON.parse(read('package.json')).scripts ?? {};
-  const tasks = id === 1 ? ['test', 'build'] :
-    ['lint', 'format:check', 'typecheck', 'test', 'build', 'test:packaged'];
+  const tasks = id === 1 ? ['test', 'build', 'test:export'] :
+    ['lint', 'format:check', 'typecheck', 'test', 'build', 'test:export', 'test:packaged'];
   for (const task of tasks) {
     requireThat(scripts[task], 'Missing required root script ' + task);
     if (process.platform === 'win32') run('cmd.exe', ['/d', '/c', 'pnpm.cmd', 'run', task]);
@@ -70,9 +71,7 @@ function agent(state, stage, model) {
   const output = dir + '/response.json';
   if (existsSync(output)) unlinkSync(output);
   const mode = stage === 'review' ? 'read-only' : 'workspace-write';
-  run(process.platform === 'win32' ? 'codex.exe' : 'codex',
-    ['exec', '--ephemeral', '--sandbox', mode, '--model', model, '--output-schema',
-      'scripts/lifecycle/result.schema.json', '-o', output, '-'],
+  run(cliProgram(), workerArgs(mode, model, output),
     { input: prompt(state, stage), stdio: ['pipe', 'ignore', 'inherit'],
       env: { ...process.env, SWITCHQR_STAGE: stage } });
   const result = JSON.parse(read(output));
@@ -117,6 +116,7 @@ function check() {
   console.log('Checked project instructions and ' + rows.length + ' scope entries.');
 }
 function doctor() {
+  runtimePreflight();
   check();
   const skills = new Set(Object.keys(stages).map(skillPath));
   for (const path of skills) requireThat(read(path).trim(), 'Empty skill ' + path);
@@ -129,7 +129,7 @@ function doctor() {
   requireThat(!changed().length || existsSync(current), 'Uncommitted work present');
   console.log('Local prerequisites checked. No model was started.');
 }
-function start(item, steps, batch, services) {
+function start(item, steps, batch, services, limit = 1) {
   const author = process.env.SWITCHQR_AUTHOR || 'gpt-6.2-sol';
   const reviewer = process.env.SWITCHQR_REVIEWER || 'gpt-6.3-astra';
   requireThat(author !== reviewer, 'Select a distinct reviewer model');
@@ -138,7 +138,7 @@ function start(item, steps, batch, services) {
   const base = head();
   const slug = item.id ? item.id + '-' + item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 48) : item.kind + '-' + base.slice(0, 8);
   if (!branch().startsWith('feat/')) git('switch', '-c', 'feat/' + slug);
-  const state = { item, steps, batch, base, branch: branch(), author, reviewer, history: [], answers: [], repairs: 0 };
+  const state = { item, steps, batch, limit, base, branch: branch(), author, reviewer, history: [], answers: [], repairs: 0 };
   save(state);
   return state;
 }
@@ -236,7 +236,7 @@ function acquire() {
   writeFileSync(lock, String(process.pid), { flag: 'wx' });
 }
 
-export function main(args, services = { agent, gates, skillPath }) {
+export function main(args, services = { agent, gates, skillPath, preflight: runtimePreflight }) {
   const [command = 'status', value, answer] = args;
   let state = loadState();
   const rows = state ? [] : catalog();
@@ -274,10 +274,18 @@ export function main(args, services = { agent, gates, skillPath }) {
       const selected = command === 'next' && value ? rows.find(row => row.id === Number(value)) : queue(rows);
       if (!selected && !value) return console.log('Queue complete');
       requireThat(selected && ['planned', 'in-progress'].includes(selected.status) && !/^deferred$/i.test(selected.phase), 'Unavailable scope item');
-      state = start(selected, plan(selected), command === 'run', services);
+      const batch = command === 'run';
+      state = start(selected, plan(selected), batch, services, batch ? rows.length + 1 : 1);
     }
-    const limit = state.batch ? state.limit ?? rows.length + 1 : 1;
+    // Older checkpoints can lack a limit if preflight failed before the first stage.
+    const limit = state.batch ? state.limit ?? catalog().length + 1 : 1;
     state.limit = limit;
+    try { services.preflight?.(); }
+    catch (error) {
+      state.issue = { status: 'blocked', summary: error.message };
+      save(state, false);
+      throw error;
+    }
     for (let i = 0; i < limit; i++) {
       while (state.steps.length) {
         const stage = state.steps[0];
@@ -294,8 +302,7 @@ export function main(args, services = { agent, gates, skillPath }) {
       if (!state.batch) return;
       const next = queue(catalog());
       if (!next) return console.log('Queue complete');
-      state = start(next, plan(next), true, services);
-      state.limit = limit - i - 1;
+      state = start(next, plan(next), true, services, limit - i - 1);
     }
     throw new Error('Queue grew beyond the initial scope. Check the remaining work.');
   } finally { unlinkSync(lock); }
