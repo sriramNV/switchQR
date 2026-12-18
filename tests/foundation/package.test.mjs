@@ -1,3 +1,4 @@
+/* global document, getComputedStyle */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -22,8 +23,11 @@ function docker(args, expectedStatus = 0, timeout = 180_000) {
 }
 
 function compose(args, expectedStatus, timeout) {
-  return docker(['compose', '-f', 'docker-compose.yml', '-p', project, ...args],
-    expectedStatus, timeout);
+  return docker(
+    ['compose', '-f', 'docker-compose.yml', '-p', project, ...args],
+    expectedStatus,
+    timeout,
+  );
 }
 
 function request(path, method = 'GET', headers = {}) {
@@ -62,10 +66,21 @@ describe('foundation Docker package', () => {
     compose(['down', '--volumes', '--rmi', 'local']);
     const label = `label=com.docker.compose.project=${project}`;
     assert.equal(docker(['ps', '-aq', '--filter', label]).stdout, '', 'Compose containers remain');
-    assert.equal(docker(['network', 'ls', '-q', '--filter', label]).stdout, '', 'Compose networks remain');
-    assert.equal(docker(['volume', 'ls', '-q', '--filter', label]).stdout, '', 'Compose volumes remain');
-    assert.equal(docker(['image', 'ls', '-q', '--filter', `reference=${project}-app:latest`]).stdout,
-      '', 'The Compose image tag remains');
+    assert.equal(
+      docker(['network', 'ls', '-q', '--filter', label]).stdout,
+      '',
+      'Compose networks remain',
+    );
+    assert.equal(
+      docker(['volume', 'ls', '-q', '--filter', label]).stdout,
+      '',
+      'Compose volumes remain',
+    );
+    assert.equal(
+      docker(['image', 'ls', '-q', '--filter', `reference=${project}-app:latest`]).stdout,
+      '',
+      'The Compose image tag remains',
+    );
   });
 
   test('AC-1 the default demo package serves loopback with one nonroot Node process', () => {
@@ -97,13 +112,16 @@ describe('foundation Docker package', () => {
     const html = await response.text();
     assert.match(html, /<h1>QR codes for print<\/h1>/);
     const assets = [...new Set(html.match(/\/_next\/static\/[^"\\<>\s]+\.(?:js|css)/g))];
-    assert.ok(assets.some((asset) => asset.endsWith('.css')));
-    assert.ok(assets.some((asset) => asset.endsWith('.js')));
+    assert.ok(assets.some(asset => asset.endsWith('.css')));
+    assert.ok(assets.some(asset => asset.endsWith('.js')));
     for (const asset of assets) {
       const result = await request(asset);
       assert.equal(result.status, 200, asset);
       assert.match(result.headers.get('cache-control'), /\bimmutable\b/);
-      assert.match(result.headers.get('content-type'), asset.endsWith('.css') ? /^text\/css/ : /javascript/);
+      assert.match(
+        result.headers.get('content-type'),
+        asset.endsWith('.css') ? /^text\/css/ : /javascript/,
+      );
       assert.ok((await result.arrayBuffer()).byteLength, asset);
     }
   });
@@ -118,7 +136,13 @@ describe('foundation Docker package', () => {
   });
 
   test('AC-2 unknown pages return the exported recovery page', async () => {
-    for (const path of ['/missing-page', '/missing-page/?tab=1', '/gone.html', '/old/index.html', '/old.HTM']) {
+    for (const path of [
+      '/missing-page',
+      '/missing-page/?tab=1',
+      '/gone.html',
+      '/old/index.html',
+      '/old.HTM',
+    ]) {
       const response = await request(path, 'GET', { Accept: 'text/html' });
       assert.equal(response.status, 404, path);
       assert.match(response.headers.get('content-type'), /^text\/html/, path);
@@ -138,8 +162,14 @@ describe('foundation Docker package', () => {
 
   test('AC-2 exported error pages keep status 404 when requested directly', async () => {
     for (const path of [
-      '/404', '/404/', '/404.html', '/404/index.html', '/_not-found', '/_not-found/',
-      '/_not-found/index.html', '/%34%30%34.html?tab=1',
+      '/404',
+      '/404/',
+      '/404.html',
+      '/404/index.html',
+      '/_not-found',
+      '/_not-found/',
+      '/_not-found/index.html',
+      '/%34%30%34.html?tab=1',
     ]) {
       const response = await request(path);
       assert.equal(response.status, 404, path);
@@ -179,7 +209,11 @@ describe('foundation Docker package', () => {
 
   test('AC-2 missing assets keep the export out of the response', async () => {
     for (const path of [
-      '/_next/static', '/_next/static/', '/_next/static/missing.css', '/_next/static/missing.html', '/missing.css',
+      '/_next/static',
+      '/_next/static/',
+      '/_next/static/missing.css',
+      '/_next/static/missing.html',
+      '/missing.css',
     ]) {
       const response = await request(path);
       assert.equal(response.status, 404, path);
@@ -214,7 +248,9 @@ describe('foundation Docker package', () => {
     test(`AC-4 the demo package rejects an invalid ${setting} and redacts its value`, () => {
       const value = 'private-invalid-setting';
       const { stdout, stderr } = compose(
-        ['run', '--rm', '--no-deps', '-e', `${setting}=${value}`, 'app'], 1, 30_000,
+        ['run', '--rm', '--no-deps', '-e', `${setting}=${value}`, 'app'],
+        1,
+        30_000,
       );
       assert.ok(stderr.includes(`Invalid configuration: ${setting}`));
       assert.ok(!`${stdout}\n${stderr}`.includes(value));
@@ -225,16 +261,34 @@ describe('foundation Docker package', () => {
     const id = compose(['ps', '-q', 'app']).stdout;
     const [container] = JSON.parse(docker(['inspect', id]).stdout);
     assert.ok(container.Config.Env.includes('PUBLIC_ORIGIN=http://localhost:3000'));
-    assert.ok(container.Mounts.some((mount) =>
-      mount.Type === 'volume' && mount.Name === `${project}_demo-data` && mount.Destination === '/app/data'));
-    compose(['exec', '-T', 'app', 'node', '-e',
-      "require('node:fs').writeFileSync('/app/data/foundation-marker', 'retained', { flag: 'wx' })"]);
+    assert.ok(
+      container.Mounts.some(
+        mount =>
+          mount.Type === 'volume' &&
+          mount.Name === `${project}_demo-data` &&
+          mount.Destination === '/app/data',
+      ),
+    );
+    compose([
+      'exec',
+      '-T',
+      'app',
+      'node',
+      '-e',
+      "require('node:fs').writeFileSync('/app/data/foundation-marker', 'retained', { flag: 'wx' })",
+    ]);
 
     compose(['up', '-d', '--no-build', '--force-recreate', '--wait', 'app']);
     assert.notEqual(compose(['ps', '-q', 'app']).stdout, id);
     await waitForHealth();
-    const marker = compose(['exec', '-T', 'app', 'node', '-p',
-      "require('node:fs').readFileSync('/app/data/foundation-marker', 'utf8')"]).stdout;
+    const marker = compose([
+      'exec',
+      '-T',
+      'app',
+      'node',
+      '-p',
+      "require('node:fs').readFileSync('/app/data/foundation-marker', 'utf8')",
+    ]).stdout;
     assert.equal(marker, 'retained');
   });
 
@@ -250,32 +304,57 @@ describe('foundation Docker package', () => {
     });
 
     const pages = [
-      { path: '/', status: 200, heading: 'QR codes for print', link: 'Service health', target: '/health' },
-      { path: '/missing-page', status: 404, heading: 'Page not found', link: 'Go to the homepage', target: '/' },
+      {
+        path: '/',
+        status: 200,
+        heading: 'QR codes for print',
+        link: 'Service health',
+        target: '/health',
+      },
+      {
+        path: '/missing-page',
+        status: 404,
+        heading: 'Page not found',
+        link: 'Go to the homepage',
+        target: '/',
+      },
     ];
     for (const colorScheme of ['light', 'dark']) {
       for (const width of [360, 768, 1440]) {
         for (const route of pages) {
-          test(`${route.path} works by keyboard at ${width}px in ${colorScheme} mode`, async (t) => {
-            const page = await browser.newPage({ baseURL, colorScheme, viewport: { width, height: 900 } });
+          test(`${route.path} works by keyboard at ${width}px in ${colorScheme} mode`, async t => {
+            const page = await browser.newPage({
+              baseURL,
+              colorScheme,
+              viewport: { width, height: 900 },
+            });
             t.after(() => page.close());
 
             const response = await page.goto(route.path);
             assert.equal(response?.status(), route.status);
-            assert.ok(await page.getByRole('main').getByRole('heading', { level: 1, name: route.heading }).isVisible());
+            assert.ok(
+              await page
+                .getByRole('main')
+                .getByRole('heading', { level: 1, name: route.heading })
+                .isVisible(),
+            );
             assert.equal(await page.locator('html').getAttribute('lang'), 'en');
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
 
             for (const label of ['SwitchQR', route.link]) {
               await page.keyboard.press('Tab');
-              const focus = await page.getByRole('link', { name: label, exact: true }).evaluate((link) => {
-                const style = getComputedStyle(link);
-                return {
-                  visible: link.matches(':focus-visible') && style.outlineStyle !== 'none' &&
-                    Number.parseFloat(style.outlineWidth) > 0,
-                  height: link.getBoundingClientRect().height,
-                };
-              });
+              const focus = await page
+                .getByRole('link', { name: label, exact: true })
+                .evaluate(link => {
+                  const style = getComputedStyle(link);
+                  return {
+                    visible:
+                      link.matches(':focus-visible') &&
+                      style.outlineStyle !== 'none' &&
+                      Number.parseFloat(style.outlineWidth) > 0,
+                    height: link.getBoundingClientRect().height,
+                  };
+                });
               assert.ok(focus.visible, `${label} needs visible keyboard focus`);
               assert.ok(focus.height >= 44, `${label} needs a 44px target`);
             }
@@ -294,18 +373,30 @@ describe('foundation Docker package', () => {
   });
 });
 
-test('the default hosted image excludes demo files and rejects demo startup', (t) => {
+test('the default hosted image excludes demo files and rejects demo startup', t => {
   docker(['build', '-t', hosted, '.'], 0, 300_000);
   t.after(() => {
     docker(['image', 'rm', '--no-prune', hosted]);
-    assert.equal(docker(['image', 'ls', '-q', '--filter', `reference=${hosted}:latest`]).stdout,
-      '', 'The hosted image tag remains');
+    assert.equal(
+      docker(['image', 'ls', '-q', '--filter', `reference=${hosted}:latest`]).stdout,
+      '',
+      'The hosted image tag remains',
+    );
   });
   const run = ['run', '--rm', '--network', 'none'];
-  const { stdout } = docker([...run, '--entrypoint', 'node', hosted, '-p',
-    "require('node:fs').readdirSync('/app/dist').includes('main.demo.js') || require('node:fs').existsSync('/app/data')"]);
+  const { stdout } = docker([
+    ...run,
+    '--entrypoint',
+    'node',
+    hosted,
+    '-p',
+    "require('node:fs').readdirSync('/app/dist').includes('main.demo.js') || require('node:fs').existsSync('/app/data')",
+  ]);
   assert.equal(stdout, 'false');
-  for (const [options, setting] of [[[], 'PUBLIC_ORIGIN'], [['-e', 'APP_MODE=demo'], 'APP_MODE']]) {
+  for (const [options, setting] of [
+    [[], 'PUBLIC_ORIGIN'],
+    [['-e', 'APP_MODE=demo'], 'APP_MODE'],
+  ]) {
     const result = docker([...run, ...options, hosted], 1, 30_000);
     assert.equal(result.stderr, `Invalid configuration: ${setting}`);
     assert.equal(result.stdout, '');

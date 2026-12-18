@@ -1,0 +1,281 @@
+{
+  "item": {
+    "id": 2,
+    "name": "Coding standards and tooling",
+    "phase": "Foundation",
+    "status": "planned",
+    "entry": "audit",
+    "path": "docs/scope/foundation.md",
+    "heading": "2. Coding standards and tooling · planned"
+  },
+  "base": "11b1a7c623182ba059b6791ff72738410d2629fc",
+  "branch": "feat/workflow-automation",
+  "author": "gpt-6.2-sol",
+  "reviewer": "gpt-6.3-astra",
+  "history": [
+    {
+      "status": "pass",
+      "summary": "Reconciled the root AGENTS.md and the web, API, and shared workspace guides with the current scaffold. Preserved project policy and existing prose. Tooling installation remains for the development stage.",
+      "evidence": [
+        "Verified the three workspace guides and their CLAUDE.md pointers, manifest scripts, version pins, and inherited strict TypeScript settings. `git diff --check` passed.",
+        "`node --test tests/config.test.mjs` passed all 5 tests. Build, export, and packaged checks were unrun because the pinned pnpm 10.32.1 was unavailable locally.",
+        "The Windows worker startup blocker persists. The restricted MXC probe failed twice with `CreateProcessSecurityEnvironment` HRESULT `0x800706D9`."
+      ],
+      "stage": "audit",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-18T07:38:58.114Z"
+    },
+    {
+      "status": "pass",
+      "summary": "Installed pinned ESLint and Prettier, added root development and build commands, and wired Chromium into lifecycle CI. Saved verification steps and advanced item 2 to in-progress.",
+      "evidence": [
+        "Clean frozen install preserved the lockfile. Lint, formatting and strict type checks passed and rejected deliberate invalid inputs.",
+        "`pnpm dev` builds before starting NestJS. The homepage and `/health` returned HTTP 200. The separate web and API builds produced the expected files.",
+        "Passed 5 configuration tests, 2 export tests, 5 lifecycle runtime tests and all 27 Docker and Chromium tests.",
+        "Verification steps saved in `docs/specs/coding-standards-and-tooling/verify.md`. GitHub Actions, the Git-writing coordinator suite and the earlier Windows worker startup issue remain unverified."
+      ],
+      "stage": "develop",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-18T07:48:22.403Z"
+    },
+    {
+      "status": "blocked",
+      "summary": "AC-1 and AC-2 passed. AC-3 builds, export tests, and CI configuration checks passed. The full gate remains unverified because the current source lacks a review receipt and the packaged suite was denied.",
+      "evidence": [
+        "AC-1 passed. Compared the root, web, API, and shared guides with their manifests and TypeScript configs. Workspace names, commands, output paths, and strict settings matched. `node --version` and `pnpm --version` returned the pins, 24.24.0 and 10.32.1. `pnpm install --frozen-lockfile --offline` installed 237 packages in a clean scratch copy and preserved the sole lockfile hash.",
+        "AC-2 passed. `pnpm dev` built the workspace and started NestJS. A Node HTTP probe observed `GET /` 200 and `GET /health` 200 with {\"status\":\"ok\"}. Playwright Chromium rendered “QR codes for print” and followed Service health without console errors. Screenshot saved to `.switchqr/verify-tooling-e20463f5/dev-home.png`. The server was stopped.",
+        "AC-2 passed. `pnpm lint`, `pnpm format:check`, and `pnpm typecheck` exited 0. Fresh type checking generated shared declarations and Next route types. Scratch probes triggered Prettier exit 1, ESLint `no-explicit-any`, and TypeScript `TS2322`. `pnpm format` fixed the format probe and the repeat check exited 0.",
+        "AC-3 partial. `pnpm run build:web` produced `apps/web/out/index.html`. `pnpm run build:api` produced both compiled entry points. `pnpm test` passed 5 tests, `pnpm run test:export` passed 2, and `node --test scripts/lifecycle/runtime.test.mjs` passed 5. An initial scratch export failed with `NODE_ENV=development` set for the probe. The normal root build and export rerun passed.",
+        "AC-3 blocked. Inspected `.github/workflows/lifecycle.yml` and confirmed push and pull request triggers, pinned Node and pnpm, frozen install, and Chromium setup before gates. `node workflow.mjs check` exited 1 because no completed review covers the current source. `node workflow.mjs gates` and GitHub Actions were unrun. The coordinator tests require Git writes.",
+        "AC-3 blocked. Automatic approval review rejected `pnpm run test:packaged` because cleanup removes Docker resources. May a later run remove only the disposable Docker fixtures the suite creates? Hosted checks and the live Windows worker startup probe remain unverified.",
+        "Verified on Windows against the working tree based on `11b1a7c`. `git diff --check` passed. No tracked files were edited."
+      ],
+      "stage": "verify",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-18T07:55:37.934Z"
+    },
+    {
+      "status": "pass",
+      "summary": "Verified AC-1 through AC-3 for the local tooling stage. Review receipt validation remains pending until independent review and sync.",
+      "evidence": [
+        "AC-1 passed. Root and workspace guides matched the manifests, output paths, and strict TypeScript configs. `node --version` and cached `pnpm --version` returned 24.24.0 and 10.32.1. `pnpm install --frozen-lockfile --offline` installed 237 packages in a clean scratch copy and preserved the sole lockfile hash. The successful retry used an isolated local store and permission to create Windows dependency links.",
+        "AC-2 passed. `pnpm dev` built and started NestJS. `GET /` returned 200 and Chromium rendered “QR codes for print”. The Service health link reached `GET /health`, which returned 200 and `{\"status\":\"ok\"}`. Zero browser errors. Screenshot at `.switchqr/verify-tooling-e20463f5/.switchqr/stage-dev-home.png`. Confirmed the server stopped.",
+        "AC-2 passed. `pnpm lint`, `pnpm format:check`, and `pnpm typecheck` exited 0 after a clean install. Type checking generated shared declarations and Next route types. Scratch probes triggered Prettier exit 1, ESLint `no-explicit-any`, and TypeScript `TS2322`. `pnpm format` fixed the formatting probe and the repeat check passed.",
+        "AC-3 passed locally. `pnpm run build:web` produced `apps/web/out/index.html`. `pnpm run build:api` produced `apps/api/dist/demo/main.demo.js` and `apps/api/dist/hosted/main.hosted.js`. `pnpm test` passed 5 tests and `pnpm run test:export` passed 2.",
+        "AC-3 gate evidence verified in `.switchqr/feature2-local-gates.log`. The parent ran `node workflow.mjs gates` on the same working tree and reported exit 0. The log records 20 lifecycle tests, 5 configuration tests, 2 export tests, and 27 packaged tests passing, plus successful lint, formatting, types, and build.",
+        "AC-3 CI configuration inspected. `.github/workflows/lifecycle.yml` runs on push and pull request, uses the pinned Node and pnpm versions, and runs a frozen install and Chromium setup before gates. `node workflow.mjs check` exited 1 with `No completed review covers the current source`. Receipt validation remains pending for the reviewed checkout. GitHub Actions, hosted service checks, and the live restricted Windows worker startup probe were unrun.",
+        "Windows working tree based on `11b1a7c`. Project files matched the clean verification copy byte for byte. `git diff --check` passed. No tracked files were edited and no Git writes were performed."
+      ],
+      "stage": "verify",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-18T10:32:07.499Z"
+    },
+    {
+      "status": "pass",
+      "summary": "Added and passed 7 regression tests for coding standards and tooling, covering AC-1 through AC-3. Scope closure remains with sync.",
+      "evidence": [
+        "`pnpm test` passed 9 tests. New cases cover workspace guides, runtime pins, strict TypeScript settings, ESLint, Prettier, and CI wiring.",
+        "`pnpm run test:export` passed 5 tests, including standalone web and API builds, missing-export startup failure, and homepage, health, and 404 routing.",
+        "`pnpm lint`, `pnpm format:check`, `pnpm typecheck`, and `git diff --check` passed on Windows with Node 24.24.0 and pnpm 10.32.1. Lifecycle runtime tests passed 5 of 5.",
+        "`docker compose config --format json` resolved defaults and overrides. A local Playwright probe passed all 12 keyboard navigation scenarios using cached Chromium after Edge failed to launch.",
+        "Docker packaged tests and Git-writing coordinator tests were not rerun under this stage's limits. GitHub Actions, hosted checks, and the live restricted Windows worker probe were not run."
+      ],
+      "stage": "test",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-18T10:37:37.487Z"
+    },
+    {
+      "status": "pass",
+      "summary": "Local checks passed",
+      "evidence": [
+        "pnpm run lint",
+        "pnpm run format:check",
+        "pnpm run typecheck",
+        "pnpm run test",
+        "pnpm run build",
+        "pnpm run test:export",
+        "pnpm run test:packaged"
+      ],
+      "stage": "gates",
+      "model": "local",
+      "at": "2026-12-18T10:38:49.286Z"
+    },
+    {
+      "status": "fix",
+      "summary": "Changes requested for item 2. One major defect and one minor test gap. Reviewed 24 tracked changes and 5 untracked files against HEAD 11b1a7c.",
+      "evidence": [
+        "Major · scripts/dev.mjs:2 and apps/api/src/bootstrap.ts:42. The new development launcher binds every IPv4 interface. A read only probe intercepted listen() and confirmed 0.0.0.0:3000. Brief §6 requires loopback by default. Bind local development to 127.0.0.1, preserve container binding and test both cases.",
+        "Minor · tests/foundation/export.test.mjs:72,93–101. The full workspace build creates outputs before standalone build assertions. Those assertions passed against existing artifacts without running either standalone command. Test each command with isolated, initially absent outputs so a successful no-op cannot pass.",
+        "Strengths include pinned tooling, strict compiler checks, negative lint and formatting tests, and Chromium provisioning in CI.",
+        "Independent checks passed all 9 configuration tests and git diff --check HEAD. Build, Docker, browser and hosted checks were not rerun during this read only review. No files changed."
+      ],
+      "stage": "review",
+      "model": "gpt-6.3-astra",
+      "at": "2026-12-18T10:40:14.835Z",
+      "source": "ae888b312a4ad4d0944125f4bb62b9bdf19b9663a1aea17dd03d943e4a820263"
+    },
+    {
+      "status": "pass",
+      "summary": "Fixed the development listener and the standalone build tests. `pnpm dev` binds to `127.0.0.1`. Both container entry points still bind to `0.0.0.0`.",
+      "evidence": [
+        "The listener regression failed before the fix with `0.0.0.0` and passed after it for development, demo and hosted entry points.",
+        "The old test passed with both build commands stubbed to exit successfully. Each revised test rejects that stub and passes when the real command creates its outputs in a separate clean workspace.",
+        "`pnpm run test:export` passed 7 tests. The clean fixtures used frozen offline installs with Windows permission to create dependency links.",
+        "Lint, formatting, strict type checks, 9 configuration tests, 5 lifecycle runtime tests and `git diff --check` passed. Docker and hosted checks were outside this debug run."
+      ],
+      "stage": "debug",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-18T10:46:41.240Z"
+    },
+    {
+      "status": "blocked",
+      "summary": "AC-1 and AC-2 passed. AC-3 passed for local builds and tests. Full gate verification requires a current review receipt and a runner session authorized to write Git fixtures and clean up disposable Docker resources.",
+      "evidence": [
+        "AC-1 passed. Compared root, web, API and shared guides with their manifests and TypeScript configs. Workspace names, commands, output paths and strict settings matched. `node --version` and `pnpm --version` returned 24.24.0 and 10.32.1. `pnpm install --frozen-lockfile --offline` installed 237 packages from an isolated cache and preserved the sole lockfile hash.",
+        "AC-2 passed. `pnpm dev` built the workspace and listened on `127.0.0.1:3000`. `GET /` returned 200. Chromium rendered “QR codes for print” and reached `GET /health` by keyboard. The response was 200 with `{\"status\":\"ok\"}`. No browser console errors. Screenshots are in `.switchqr/v2-deab6475/.switchqr/`. Confirmed the server stopped.",
+        "AC-2 passed. `pnpm lint`, `pnpm format:check` and `pnpm typecheck` exited 0. Fresh type checking generated shared declarations and Next.js route types. Scratch probes confirmed that formatting fails on unformatted code, lint rejects explicit `any`, and TypeScript reports `TS2322`. `pnpm format` corrected the formatting probe and the repeat check passed.",
+        "AC-3 local checks passed. `pnpm run build:web` created `apps/web/out/index.html`. `pnpm run build:api` created both demo and hosted entry points from absent outputs. `pnpm test` passed 9 tests, `pnpm run test:export` passed 7, and `node --test scripts/lifecycle/runtime.test.mjs` passed 5.",
+        "AC-3 CI wiring checked. `.github/workflows/lifecycle.yml` runs on pushes and pull requests, uses the Node and pnpm pins, and installs from the frozen lockfile and provisions Chromium before gates. `docker compose config --format json` resolved the demo mapping to `127.0.0.1:3000`.",
+        "AC-3 full gate blocked. `node workflow.mjs check` exited 1 with `No completed review covers the current source`. Docker Engine access was denied. `node workflow.mjs gates` and `pnpm run test:packaged` were unrun under this stage’s limits on Git writes and Docker resource removal. GitHub Actions, hosted services and the live Windows worker startup probe were unrun.",
+        "Verified on Windows against the working tree based on `11b1a7c`. `git diff --check HEAD` passed. No tracked files were edited."
+      ],
+      "stage": "verify",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-18T10:53:37.575Z"
+    },
+    {
+      "status": "fix",
+      "summary": "AC-1 and AC-2 passed. AC-3 failed because both clean build fixtures use the wrong pnpm store when Windows TEMP is on a different drive. Route the fixture setup to debug.",
+      "evidence": [
+        "AC-1 passed. The root and workspace guides matched the manifests, output paths, and strict TypeScript settings. `node --version` and pinned `pnpm --version` returned 24.24.0 and 10.32.1. `pnpm install --frozen-lockfile --offline` installed 237 packages in a clean copy and preserved the lockfile hash.",
+        "AC-2 passed. `pnpm dev` listened on 127.0.0.1:3000. Chromium rendered “QR codes for print” and reached `/health` by keyboard. Both requests returned HTTP 200 and health returned `{\"status\":\"ok\"}`. Chromium reported zero errors. The server stopped. Screenshot saved to `.switchqr/tooling-verify-9264fe9b/dev-home.png`.",
+        "AC-2 passed. `pnpm lint`, `pnpm format:check`, and `pnpm typecheck` exited 0. In a clean copy, formatting rejected the malformed file, `pnpm format` repaired it, lint rejected explicit `any`, and type checking reported `TS2322` for an incompatible assignment.",
+        "AC-3 failed. `node --test --test-name-pattern 'Tooling AC-3 build:' tests/foundation/export.test.mjs` reproduced `ERR_PNPM_NO_OFFLINE_TARBALL` in both fixtures before compilation. `pnpm store path` resolved to the populated D: store from the repo and a separate C: store from Windows TEMP. The same command passed both cases with TEMP and TMP on D:, producing the fresh web export and both API entry points. Move the fixtures under a unique ignored project directory and preserve frozen offline installs and clean outputs.",
+        "AC-3 CI wiring checked. Pushes and pull requests use the pinned versions, frozen install, and Chromium setup before gates. `pnpm test` passed 9 tests, the lifecycle runtime suite passed 5, and `docker compose config --quiet` exited 0.",
+        "Full gates and packaged tests were unrun under stage limits. Docker Engine access was denied. `node workflow.mjs check` reported that the current source lacks a completed review receipt. Receipt validation belongs to review and sync. GitHub Actions, hosted checks, and the live restricted Windows worker probe were unrun.",
+        "Verified on Windows against the working tree based on `11b1a7c`. `git diff --check HEAD` passed. No tracked files were edited and no Git writes were performed."
+      ],
+      "stage": "verify",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-18T11:01:20.414Z"
+    },
+    {
+      "status": "pass",
+      "summary": "Moved the standalone build fixtures under the ignored `.switchqr/` directory so they use the checkout drive’s pnpm store.",
+      "evidence": [
+        "Before the fix, both fixtures failed with `ERR_PNPM_NO_OFFLINE_TARBALL`. The D: checkout used a populated store, while fixtures under C: TEMP used a separate store. Moving only TEMP to D: made both tests pass.",
+        "After the fix, `pnpm run test:export` passed all 7 tests with TEMP still on C:. Each fixture installed with `--frozen-lockfile --offline`, verified its outputs were absent, and built them from scratch. The lockfile hash matched and both fixtures were cleaned up.",
+        "Regression case: run both standalone build tests on Windows with TEMP on a different drive and only the checkout drive’s pnpm store populated.",
+        "Lint, formatting, strict type checks, 9 configuration tests, 5 lifecycle runtime tests, and `git diff --check HEAD` passed. Packaged tests and full lifecycle gates were unrun."
+      ],
+      "stage": "debug",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-18T11:05:09.853Z"
+    },
+    {
+      "status": "blocked",
+      "summary": "AC-1 and AC-2 passed. AC-3 passed for local builds and export tests, including the Windows cross drive regression. Full CI verification remains blocked by the missing review receipt and the stage limits on Git writes and Docker cleanup.",
+      "evidence": [
+        "AC-1 passed. The root and workspace guides matched the manifests, build outputs, and strict TypeScript settings. `node --version` and cached `pnpm --version` returned 24.24.0 and 10.32.1. `pnpm install --frozen-lockfile --offline` installed 237 packages in a clean copy and preserved the sole lockfile hash.",
+        "AC-2 passed. `pnpm dev` built the workspace and listened on 127.0.0.1:3000. Chromium rendered “QR codes for print” and reached Service health by keyboard. `GET /` and `GET /health` returned 200, with `{\"status\":\"ok\"}` from health. Zero browser errors. The server stopped. Screenshots are in `.switchqr/verify-item2-hSyub6/.switchqr/`.",
+        "AC-2 passed. `pnpm lint`, `pnpm format:check`, and `pnpm typecheck` passed. In the scratch copy, Prettier rejected malformed formatting, `pnpm format` repaired it, ESLint rejected explicit `any`, and TypeScript rejected an incompatible assignment with `TS2322`.",
+        "AC-3 local checks passed. `pnpm run test:export` passed all 7 tests with TEMP on C: and the pnpm store on D:. The tests ran `pnpm run build:web` and `pnpm run build:api` in separate clean workspaces and produced the homepage export and both API entry points. `pnpm test` passed 9 tests. `node --test scripts/lifecycle/runtime.test.mjs` passed 5.",
+        "AC-3 CI wiring inspected. `.github/workflows/lifecycle.yml` uses the pinned toolchain, frozen install, and Chromium setup for push and pull request gates. `docker compose config --format json` resolved the default mapping to 127.0.0.1:3000.",
+        "AC-3 full gate blocked. `node workflow.mjs check` exited 1 with `No completed review covers the current source`. `docker version --format '{{.Server.Version}}'` returned permission denied. `node workflow.mjs gates` and `pnpm run test:packaged` were unrun under this stage’s limits. GitHub Actions, hosted checks, and the live Windows worker startup probe remain unverified.",
+        "Verified on Windows against the working tree based on `11b1a7c`. `git diff --check HEAD` passed and all 76 project file hashes matched the initial snapshot. No tracked files were edited and no Git writes were performed."
+      ],
+      "stage": "verify",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-18T11:09:36.135Z"
+    },
+    {
+      "status": "pass",
+      "summary": "AC-1 through AC-3 passed for local verification. Receipt validation remains pending until independent review and sync.",
+      "evidence": [
+        "AC-1 passed. Root and workspace guides matched the manifests, build paths and strict TypeScript settings. `node --version` and `pnpm --version` returned 24.24.0 and 10.32.1. `pnpm install --frozen-lockfile --offline` installed 237 packages in a clean copy and preserved the sole lockfile. The retry used a workspace cache with Windows permission to create dependency links.",
+        "AC-2 passed. `pnpm dev` listened on `127.0.0.1:3000`. `GET /` returned 200 and Chromium rendered “QR codes for print”. Keyboard navigation reached `GET /health`, which returned 200 and `{\"status\":\"ok\"}`. Zero browser errors. The server stopped. Screenshots are in `.switchqr/check-verify-item2-103f277d/`.",
+        "AC-2 passed. `pnpm lint`, `pnpm format:check` and `pnpm typecheck` exited 0. Fresh type checking generated shared declarations and Next.js route types. Scratch probes confirmed formatting failure and repair via `pnpm format`, lint rejection of explicit `any`, and compiler error `TS2322`.",
+        "AC-3 passed. `pnpm run test:export` passed all 7 tests. Its clean fixtures ran `pnpm run build:web` and `pnpm run build:api`, producing `apps/web/out/index.html` and both API entry points. `pnpm test` passed 9 tests. `node --test scripts/lifecycle/runtime.test.mjs` passed 5.",
+        "AC-3 coordinator evidence. `.switchqr/feature2-repaired-gates.log` recorded the successful post-repair `node workflow.mjs gates` run with Windows TEMP on C: and checkout on D:. Lint, formatting, types and workspace build passed. The coordinator, configuration, export and Docker packaged suites passed 20, 9, 7 and 27 tests respectively, with zero skips.",
+        "AC-3 CI wiring confirmed. `.github/workflows/lifecycle.yml` runs on pushes and pull requests with pinned Node and pnpm, frozen install and Chromium setup. `docker compose config --format json` resolved `127.0.0.1:3000`. `node workflow.mjs check` reported `No completed review covers the current source`. GitHub Actions, hosted services and the live restricted Windows worker probe remain unverified.",
+        "Verified on Windows against the working tree based on `11b1a7c`. `git diff --check HEAD` passed and all 76 project files matched the verification copy. No tracked files were edited and no Git writes were performed."
+      ],
+      "stage": "verify",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-18T11:17:04.648Z"
+    },
+    {
+      "status": "pass",
+      "summary": "Added and passed a clean workspace typecheck regression. Local tests cover AC-1 through AC-3. Scope closure remains with sync.",
+      "evidence": [
+        "`pnpm run test:export` passed 8 tests with Windows TEMP on C: and the checkout and pnpm store on D:. Frozen offline installs preserved the lockfile. Fresh typecheck generated shared declarations and Next.js route types, then rejected an invalid assignment with `TS2322`.",
+        "The export suite verified development loopback binding, container entry point binding, missing export startup failure, homepage and health routing, 404 responses, and independent web and API builds from absent outputs.",
+        "`pnpm test` passed 9 tests. `node --test scripts/lifecycle/runtime.test.mjs` passed 5. Lint, formatting, typecheck, and `git diff --check HEAD` passed on Node 24.24.0 and pnpm 10.32.1.",
+        "A local Playwright probe passed 12 keyboard cases across 360, 768, and 1440 px in light and dark modes. `docker compose config --format json` confirmed the default loopback mapping and port and origin overrides.",
+        "Docker packaged tests and full coordinator gates were unrun in this stage. Docker Engine access was denied, and the coordinator tests include Git writes. GitHub Actions and hosted services were unrun."
+      ],
+      "stage": "test",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-18T11:22:01.745Z"
+    },
+    {
+      "status": "pass",
+      "summary": "Local checks passed",
+      "evidence": [
+        "pnpm run lint",
+        "pnpm run format:check",
+        "pnpm run typecheck",
+        "pnpm run test",
+        "pnpm run build",
+        "pnpm run test:export",
+        "pnpm run test:packaged"
+      ],
+      "stage": "gates",
+      "model": "local",
+      "at": "2026-12-18T11:23:32.939Z"
+    },
+    {
+      "status": "pass",
+      "summary": "Approved item 2. No actionable findings. Both previous review findings resolved.",
+      "evidence": [
+        "Independent review by gpt-6.3-astra against HEAD 11b1a7c. Inspected 26 tracked changes and 6 untracked files.",
+        "AC-1 passed. Workspace guides match manifests and compiler settings. All 176 existing dependency integrity hashes preserved. Added 93 pinned resolutions.",
+        "AC-2 passed. Independent listener probes confirmed development binds to 127.0.0.1 and both container entry points bind to 0.0.0.0. ESLint, Prettier and strict type checks passed.",
+        "AC-3 passed. Clean build fixtures verify absent outputs before compilation and use the checkout drive’s pnpm store. CI provisions Chromium after frozen installation.",
+        "Independent checks passed 9 configuration tests, 5 lifecycle runtime tests and git diff --check HEAD.",
+        "Latest coordinator evidence records successful local gates. Builds, Docker, browser and hosted checks were not rerun during this read only review. No files changed."
+      ],
+      "stage": "review",
+      "model": "gpt-6.3-astra",
+      "at": "2026-12-18T11:25:12.463Z",
+      "source": "40ca564bccb0f2a59a5767c3e5c5e994fb966aa60539a72a68dafb63f5c0ea9b"
+    },
+    {
+      "status": "pass",
+      "summary": "Updated the existing unreleased changelog entry for item 2 with tooling behavior, recorded validation and rollback.",
+      "evidence": [
+        "CHANGELOG.md documents loopback development, standalone builds, root checks and Chromium setup in CI.",
+        "Recorded the Windows local gate results. GitHub Actions, hosted checks and the live Windows worker startup probe remain unverified.",
+        "Rollback steps use revision 11b1a7c, preserve the Compose volume and include a health check.",
+        "Confirmed one entry, resolved local links and passed git diff --check HEAD."
+      ],
+      "stage": "document",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-18T14:08:19.501Z"
+    },
+    {
+      "status": "pass",
+      "summary": "Marked item 2 done. Checked all six scope boxes, linked the architecture spec, and updated AGENTS.md with the development binding and CI Chromium setup.",
+      "evidence": [
+        "Validated all 28 scope rows and the item 2 links.",
+        "Recorded local gates passed, including build, export, and Docker packaged tests. The independent review fingerprint matches current source.",
+        "`git diff --check HEAD` passed. GitHub Actions, hosted checks, and the live Windows worker startup probe remain unverified. The runner owns the final receipt and commit."
+      ],
+      "stage": "sync",
+      "model": "gpt-6.2-sol",
+      "at": "2026-12-18T14:10:43.871Z"
+    }
+  ],
+  "review": "docs/reviews/2026-12-18-feat-workflow-automation-11b1a7c6-2.md",
+  "source": "40ca564bccb0f2a59a5767c3e5c5e994fb966aa60539a72a68dafb63f5c0ea9b"
+}

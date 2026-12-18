@@ -1,3 +1,4 @@
+import 'reflect-metadata';
 import { access } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { Module, ShutdownSignal } from '@nestjs/common';
@@ -9,11 +10,11 @@ import { HealthController } from './health/presentation/health.controller.js';
 import { NotFoundFilter } from './site/presentation/not-found.filter.js';
 import { hashedAssetsPath, serveSite } from './site/presentation/serve-site.js';
 
-export async function startServer(readConfig: () => ServerConfig): Promise<void> {
+export async function startServer(readConfig: () => ServerConfig, host = '0.0.0.0'): Promise<void> {
   try {
     const config = readConfig();
     const publicDirectory = resolve(process.env.PUBLIC_DIR ?? 'public');
-    await Promise.all(['index.html', '404.html'].map((file) => access(join(publicDirectory, file))));
+    await Promise.all(['index.html', '404.html'].map(file => access(join(publicDirectory, file))));
 
     @Module({
       imports: [
@@ -39,10 +40,11 @@ export async function startServer(readConfig: () => ServerConfig): Promise<void>
     app.use(serveSite(publicDirectory));
     app.useGlobalFilters(new NotFoundFilter(publicDirectory));
     app.enableShutdownHooks([ShutdownSignal.SIGTERM], { useProcessExit: true });
-    await app.listen(config.port, '0.0.0.0');
+    await app.listen(config.port, host);
     console.info(JSON.stringify({ event: 'server_ready', port: config.port }));
   } catch (error) {
-    const message = error instanceof ConfigurationError ? error.message : 'Application startup failed.';
+    const message =
+      error instanceof ConfigurationError ? error.message : 'Application startup failed.';
     console.error(message);
     process.exitCode = 1;
   }

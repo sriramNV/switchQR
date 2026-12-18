@@ -31,8 +31,13 @@ export function readOrigin(
     throw new ConfigurationError(setting);
   }
   const url = URL.parse(value);
-  if (!url || url.username || url.password || value.includes('@') ||
-      (httpsOnly && url.protocol !== 'https:')) {
+  if (
+    !url ||
+    url.username ||
+    url.password ||
+    value.includes('@') ||
+    (httpsOnly && url.protocol !== 'https:')
+  ) {
     throw new ConfigurationError(setting);
   }
   return url.origin;
@@ -59,6 +64,10 @@ export function readServerConfig(
 
   return {
     port,
-    publicOrigin: readOrigin(environment.PUBLIC_ORIGIN ?? defaultOrigin, 'PUBLIC_ORIGIN', mode === 'hosted'),
+    publicOrigin: readOrigin(
+      environment.PUBLIC_ORIGIN ?? defaultOrigin,
+      'PUBLIC_ORIGIN',
+      mode === 'hosted',
+    ),
   };
 }

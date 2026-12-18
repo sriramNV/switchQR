@@ -1,0 +1,5 @@
+**/*.md
+docs/workflow/*.json
+pnpm-lock.yaml
+scripts/lifecycle/
+workflow.mjs

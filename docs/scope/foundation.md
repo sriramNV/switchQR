@@ -25,13 +25,24 @@ Keep the architecture you selected in the brief. One application process serves 
 - [x] Review it (fresh model): `/check review stack and architecture`
 - [x] Document it: `/document stack and architecture`
 
-### 2. Coding standards and tooling · planned
+### 2. Coding standards and tooling · done
+
+<a id="coding-standards-and-tooling"></a>
 
 Capture conventions from the runnable project so every change can be checked the same way. (basis: Brief §10. Capture conventions after the scaffold exists)
 
 **Done when:** The root project guide reflects the actual workspace. Commands for development, formatting, lint, type checks, tests, site export and server compilation work from the root.
 
-- [ ] Capture conventions and tooling: `/audit`
+**Spec** [Build brief §10](../SwitchQR-build-brief.md#required-handover), [workspace build and runtime decision](../specs/0001-stack-and-architecture.md#build-and-runtime-configuration) and [local gate policy](../lifecycle.md#checks-and-recovery).
+
+**Code** [Root scripts](../../package.json), [ESLint](../../eslint.config.mjs), [Prettier](../../.prettierrc.json) and [lifecycle CI](../../.github/workflows/lifecycle.yml). [Verification steps](../specs/coding-standards-and-tooling/verify.md).
+
+- [x] Capture conventions and tooling: `/audit`
+- [x] Build it: `/develop coding standards and tooling`
+- [x] Verify it: `/check verify coding standards and tooling`
+- [x] Test it: `/test coding standards and tooling`
+- [x] Review it (fresh model): `/check review coding standards and tooling`
+- [x] Document it: `/document coding standards and tooling`
 
 ### 3. Data model · planned · needs a decision
 

@@ -3,9 +3,12 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "build": "tsc -p tsconfig.demo.json && tsc -p tsconfig.hosted.json"
+    "build": "tsc -p tsconfig.demo.json && tsc -p tsconfig.hosted.json",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@nestjs/common": "11.1.16",

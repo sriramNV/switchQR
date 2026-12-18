@@ -22,8 +22,11 @@ export class NotFoundFilter implements ExceptionFilter<NotFoundException> {
       return;
     }
 
-    if ((request.method === 'GET' || request.method === 'HEAD') &&
-        !isReservedPath(path) && !isAssetPath(path)) {
+    if (
+      (request.method === 'GET' || request.method === 'HEAD') &&
+      !isReservedPath(path) &&
+      !isAssetPath(path)
+    ) {
       sendNotFoundPage(response, this.publicDirectory);
       return;
     }

@@ -36,7 +36,7 @@ The project uses GA for every feature. A failed or skipped check stays visible u
 6. Monitor redirect availability, latency, storage and count failures separately. Assign incident ownership, restore service, document causes and add regression tests. Review dependencies and domain renewal regularly. Plan continuity for printed links before retiring a service.
 
 ## Tooling
-These are agreed checks to configure after scaffolding. Confirm actual commands from the manifests.
+Run the root tooling scripts in `package.json`.
 * Before each commit, run ESLint, Prettier and strict type checks. CI runs on pushes and pull requests using a clean install with a frozen lockfile. Require the same checks, tests, build and critical packaged tests before merge.
 * Unit test domain and application logic without external services. Exercise adapters with real test storage. Cover account isolation, duplicate creation, quotas and failure handling in integration tests. Run browser tests for user journeys.
 * In the packaged app, decode one original file once. Open it signed out at A, edit to B, restart with retained data and reopen the same URL. Assert B and exactly two additional scans. Check that HEAD, previews and downloads add none.
@@ -44,7 +44,13 @@ These are agreed checks to configure after scaffolding. Confirm actual commands 
 * Follow [the handover checks](docs/scope/delivery.md) and brief §9. Hosted builds reject demo access. Keep live billing off. Leave hosted checks pending until verified in a configured test environment.
 
 ## Commands
+The pnpm workspace uses one root lockfile and shares strict TypeScript settings through [`tsconfig.base.json`](tsconfig.base.json). Run commands from the repository root. The recursive build compiles `@switchqr/shared` before its consumers and refreshes their injected copies after the shared build.
+
+Use the pinned Node.js and pnpm versions with `pnpm install --frozen-lockfile`. The scaffold tests use Node's built in test runner. [The lifecycle CI workflow](.github/workflows/lifecycle.yml) runs the local gates after a frozen install and Playwright Chromium setup.
+
 `node workflow.mjs check` validates the scope and closure evidence. `node --test scripts/lifecycle/runtime.test.mjs scripts/lifecycle/workflow.test.mjs` tests orchestration. Run `pnpm run build` to build the workspace, `pnpm test` for configuration, `pnpm run test:export` for the browser export boundary and `pnpm run test:packaged` for Docker and browser checks.
+
+`pnpm dev` builds the workspace and serves the local demo on `127.0.0.1:3000` by default. Run `pnpm run build:web` for the static export and `pnpm run build:api` to compile both API targets. Run `pnpm lint`, `pnpm format:check` and `pnpm typecheck` before committing. Use `pnpm format` to apply Prettier.
 
 From the repository root, `docker compose up --build` starts the demo on `127.0.0.1:3000`. See the [local package instructions](README.md#local-package) and [foundation verification steps](docs/specs/0001-stack-and-architecture/verify.md).
 

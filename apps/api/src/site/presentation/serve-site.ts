@@ -5,7 +5,11 @@ import { healthPath } from '@switchqr/shared';
 export const hashedAssetsPath = '/_next/static';
 
 const errorPagePaths = new Set([
-  '/404', '/404.html', '/404/index.html', '/_not-found', '/_not-found/index.html',
+  '/404',
+  '/404.html',
+  '/404/index.html',
+  '/_not-found',
+  '/_not-found/index.html',
 ]);
 
 function ownsPath(path: string, prefix: string): boolean {
@@ -15,21 +19,23 @@ function ownsPath(path: string, prefix: string): boolean {
 /** Nest retains ownership of these paths even if files with those names exist. */
 export function isReservedPath(path: string): boolean {
   const normalized = path.toLowerCase();
-  return [healthPath, '/api', '/r'].some((prefix) => ownsPath(normalized, prefix));
+  return [healthPath, '/api', '/r'].some(prefix => ownsPath(normalized, prefix));
 }
 
 export function sendNotFoundPage(response: Response, directory: string): void {
-  response.status(404).sendFile(
-    '404.html',
-    { root: directory, acceptRanges: false, headers: { 'Cache-Control': 'no-cache' } },
-    (error) => {
-      if (error && !response.headersSent) {
-        response.status(404).type('text/plain').send('Page not found.');
-      } else if (error) {
-        response.end();
-      }
-    },
-  );
+  response
+    .status(404)
+    .sendFile(
+      '404.html',
+      { root: directory, acceptRanges: false, headers: { 'Cache-Control': 'no-cache' } },
+      error => {
+        if (error && !response.headersSent) {
+          response.status(404).type('text/plain').send('Page not found.');
+        } else if (error) {
+          response.end();
+        }
+      },
+    );
 }
 
 export function serveSite(directory: string): RequestHandler {
@@ -80,5 +86,7 @@ export function serveSite(directory: string): RequestHandler {
 
 export function isAssetPath(path: string): boolean {
   const extension = extname(path);
-  return ownsPath(path, '/_next') || (extension !== '' && extension !== '.html' && extension !== '.htm');
+  return (
+    ownsPath(path, '/_next') || (extension !== '' && extension !== '.html' && extension !== '.htm')
+  );
 }

@@ -7,13 +7,25 @@
     "node": "24.24.0"
   },
   "scripts": {
+    "dev": "pnpm run build && node scripts/dev.mjs",
     "build": "pnpm -r run build",
+    "build:web": "pnpm --filter @switchqr/web... run build",
+    "build:api": "pnpm --filter @switchqr/api... run build",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm --filter @switchqr/shared run build && pnpm -r run typecheck",
     "test": "node --test tests/config.test.mjs",
     "test:export": "node --test tests/foundation/export.test.mjs",
     "test:packaged": "node --test tests/foundation/package.test.mjs"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
     "playwright": "1.58.2",
-    "typescript": "5.9.3"
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0"
   }
 }
