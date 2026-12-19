@@ -9,7 +9,7 @@ The owner starts each phase explicitly. Follow [AGENTS.md](../AGENTS.md) and the
 * Apply the choices here as answers to repeated skill prompts. Keep Skateboard, GA, strict TypeScript, Clean Architecture and the existing Git settings. Use the brief’s architecture, demo fixtures, design direction, pricing, limits and privacy rules. Use the existing test stack or default to Vitest and Playwright. Keep verification steps with the feature. Choose local changelog output. Reuse the existing design system and follow brief §5 when establishing it. No placeholder customer claims.
 * Preserve curated prose. Update matching specs for compatible clarifications and supersede a changed decision with a linked replacement. Let `architect` resolve ordinary design gaps before building. Never invent an owner authorization for an Assumed spec. Keep any existing assumption visible. Do not install extra agent skills or connect external services automatically.
 * Ask once for a material exception that the records cannot settle. Examples include changing who can edit a printed link, retaining visitor information, changing charges, breaking a contract, accepting a failed gate or taking an irreversible action. Explain the consequence, recommend a default and group related questions. Continue independent work where possible. A missing prerequisite is a blocker, not a product decision.
-* Respect sandbox and account permissions. Keep local work local. Push, pull request creation, deployment, real payments, new accounts and destructive operations require their own authorization. Never treat an answer about the product as permission to publish. Do not send private project content to new providers.
+* Respect sandbox and account permissions. Keep local work local except for the [authorized merges and pushes](#merge-and-push). Other pushes, pull request creation, deployment, real payments, new accounts and destructive operations require their own authorization. Never treat an answer about the product as permission to publish. Do not send private project content to new providers.
 
 ## Manual phases
 
@@ -29,6 +29,12 @@ Use the [scope](scope/index.md) and the feature's acceptance criteria to identif
 | `/sync` | Compare scope, guides, linked spec, checklist, tests and independent review. Flag missing evidence. Mark the feature done only when required checks pass and findings are resolved. Keep any Assumed status visible. |
 
 Retain the original records under `docs/workflow/` as historical evidence. For new work, keep verification results beside the spec and link the corresponding tests and review. A change to a requirement or test step needs fresh evidence.
+
+## Merge and push
+
+Once a feature is complete and `/document` has run, merge all its work into `main` and push to `origin/main`. During every `/sync`, also merge and push all eligible changes, including the sync updates themselves. The owner authorizes both actions without another prompt. If everything is already on `origin/main`, report that it is current.
+
+Before merging, confirm the required checks below pass and review findings are resolved. Include code, tests, documentation and evidence together. Keep unrelated work, secrets, local data and generated build output out of the commits. If checks fail, conflicts arise or branch protection blocks the merge, report the blocker. Never force push. Confirm the remote revision after pushing. This permission does not start another phase or authorize deployment.
 
 ## Checks and recovery
 

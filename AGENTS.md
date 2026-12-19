@@ -59,7 +59,9 @@ From the repository root, `docker compose up --build` starts the demo on `127.0.
 - branch prefix: feat/
 - commit: per-milestone
 
-Use Conventional Commits on short lived feature branches. Get approval for the initial commit, each push and each pull request. Include the scope item, test evidence, risks and rollback in each review.
+Use Conventional Commits on short lived feature branches. Get approval for the initial commit and each pull request. Include the scope item, test evidence, risks and rollback in each review.
+
+The owner gives standing approval to merge all completed feature work into `main` and push to `origin/main` once `/document` has run, and to merge and push all eligible changes during every `/sync`. Include the documentation, evidence and sync changes. Follow the [merge checks](docs/lifecycle.md#merge-and-push). Other pushes still require approval.
 
 ## Agent skills
 Revisit the NestJS, Drizzle and pnpm skills after confirming versions in the scaffold.
