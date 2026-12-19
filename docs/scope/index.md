@@ -4,7 +4,7 @@
 
 **Build approach:** Skateboard (prove the smallest usable website QR journey first, then expand it).
 
-**Workflow:** GA for every feature. After `/develop`, the agreed sequence is `/check verify`, `/test`, a fresh `/check review` and `/document`. This describes the work on each feature. The first delivery is a local prototype. (basis: your build approach and workflow choices)
+**Workflow:** GA applies to every feature. You start each [phase](../lifecycle.md#manual-phases) separately. Each feature needs a numbered spec before `/develop`. Follow development with `/check verify`, `/test`, a fresh `/check review`, `/document` and `/sync`. The first delivery is a local prototype.
 
 ## What counts as success this week
 
@@ -38,10 +38,12 @@ The dates are targets. Reserve time for GA checks throughout the week. If time r
 
 ## At a glance
 
+**Feature 2 is complete.** [Spec 0002](../specs/0002-coding-standards-and-tooling.md) records the tooling decision. The [verification checklist](../specs/coding-standards-and-tooling/verify.md#github-actions) links to the successful run of all 44 tests on `main`. Hosted beta verification remains pending.
+
 | # | Feature | Phase | Status |
 |---|---|---|---|
 | 1 | Stack and architecture | Foundation | done |
-| 2 | Coding standards and tooling | Foundation | done |
+| 2 | [Coding standards and tooling](foundation.md#coding-standards-and-tooling) | Foundation | done |
 | 3 | Data model | Foundation | planned |
 | 4 | Design system | Foundation | planned |
 | 5 | Persistent demo workspace | Skeleton | planned |
@@ -94,7 +96,7 @@ Destructive deletion and account closure also stay outside the demo. (basis: bri
 
 ## Legend
 
-* The first unchecked box is the suggested next step. **Needs a decision** means a feature still needs a design choice captured by `/architect`. The architecture in the brief remains the starting point. Established patterns can go to `/develop`. Standards start with `/audit` after the scaffold runs. (basis: scope workflow and foundations before features)
+* The first unchecked box is the suggested next step. **Needs a decision** means a feature still needs a design choice captured by `/architect`. The architecture in the brief remains the starting point. If a feature lacks a numbered spec, use `/architect` before `/develop`, even for an established pattern. Standards start with `/audit` after the scaffold runs.
 * **Planned** means work has yet to start. **In progress** covers design and implementation. **Done** records completion. **Existing** covers earlier work. **Dropped** retains the history of removed scope.
 * Design adds the spec link, milestones and checks to the feature. The code location follows during development. Detailed tasks stay in the spec. GA applies throughout, including the optional features if taken up.
 

@@ -37,8 +37,18 @@ Root commands give developers and CI the same checks. Fresh build fixtures demon
 
 ## Consequences
 
-The local gate run needs Docker and Playwright Chromium. The development launcher rebuilds on each invocation and requires restarting to pick up edits. CI configuration can be inspected locally, and actual GitHub Actions and hosted service results require their respective environments.
+The local checks need Docker and Playwright Chromium. The development launcher rebuilds on each invocation and requires restarting to pick up edits. CI uses Ubuntu 24.04 because Playwright `1.58.2` could not install Chromium on Ubuntu 26.04. Check browser support before changing the runner image.
 
 ## Evidence
 
-See the [verification checklist](coding-standards-and-tooling/verify.md), [Feature 2 receipt](../workflow/2.json), [review findings](../reviews/2026-12-18-feat-workflow-automation-11b1a7c6-0.md) and [final independent review](../reviews/2026-12-18-feat-workflow-automation-11b1a7c6-2.md).
+The [original receipt](../workflow/2.json) and [review findings](../reviews/2026-12-18-feat-workflow-automation-11b1a7c6-0.md) cover the initial implementation. The [final independent review](../reviews/2026-12-18-feat-workflow-automation-11b1a7c6-2.md) confirmed the loopback binding and clean build fixes.
+
+The [verification checklist](coding-standards-and-tooling/verify.md) records the eight local checks and the subsequent [successful CI run](https://github.com/sriramNV/switchQR/actions/runs/50453598534) at [`5ec451b`](https://github.com/sriramNV/switchQR/commit/5ec451be8e1217868b3ba84d94b6469a03179fca). All 44 tests passed with no skips.
+
+| Suite | Criteria | Passed |
+| --- | --- | ---: |
+| [Configuration and tooling](../../tests/config.test.mjs) | AC-1, AC-2, AC-3 | 9 |
+| [Standalone builds and export](../../tests/foundation/export.test.mjs) | AC-1, AC-2, AC-3 | 8 |
+| [Docker and browser checks](../../tests/foundation/package.test.mjs) | AC-3 | 27 |
+
+Hosted services still need verification in the [configured beta environment](../scope/delivery.md).

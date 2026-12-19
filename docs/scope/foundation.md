@@ -33,9 +33,11 @@ Capture conventions from the runnable project so every change can be checked the
 
 **Done when:** The root project guide reflects the actual workspace. Commands for development, formatting, lint, type checks, tests, site export and server compilation work from the root.
 
-**Spec** [0002. Coding standards and tooling](../specs/0002-coding-standards-and-tooling.md)
+**Spec** [0002. Coding standards and tooling](../specs/0002-coding-standards-and-tooling.md) is accepted. It records the decision retrospectively because the original work started with `/audit` and skipped `/architect`.
 
-**Code** [Root scripts](../../package.json), [ESLint](../../eslint.config.mjs), [Prettier](../../.prettierrc.json) and [lifecycle CI](../../.github/workflows/lifecycle.yml). [Verification steps](../specs/coding-standards-and-tooling/verify.md).
+**Code** [Root scripts](../../package.json), [ESLint](../../eslint.config.mjs), [Prettier](../../.prettierrc.json) and [SwitchQR checks](../../.github/workflows/lifecycle.yml).
+
+**Evidence** All eight [local checks](../specs/coding-standards-and-tooling/verify.md) passed. The [independent review](../reviews/2026-12-18-feat-workflow-automation-11b1a7c6-2.md) confirmed both original findings were resolved. On 19 December 2026, [GitHub Actions](https://github.com/sriramNV/switchQR/actions/runs/50453598534) passed all 44 tests on `main` at `5ec451b`.
 
 - [x] Capture conventions and tooling: `/audit`
 - [x] Build it: `/develop coding standards and tooling`

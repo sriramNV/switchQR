@@ -39,7 +39,14 @@ Working tree based on `11b1a7c`, using Windows, Node `24.24.0` and pnpm `10.32.1
 
 During the closure repair, the parent ran `codex.exe --enable prefer_mxc sandbox --include-managed-config --permission-profile :workspace -- cmd.exe /d /c echo SWITCHQR_RUNTIME_OK`. The live Windows worker startup probe exited 0 and printed `SWITCHQR_RUNTIME_OK`.
 
+## GitHub Actions
+
+- [x] Confirm that the push to `main` passes the workspace and packaged checks on GitHub Actions.
+
+On 19 December 2026, [run 50453466005](https://github.com/sriramNV/switchQR/actions/runs/50453466005) stopped during Chromium installation on Ubuntu 26.04. [Commit `5ec451b`](https://github.com/sriramNV/switchQR/commit/5ec451be8e1217868b3ba84d94b6469a03179fca) pinned Ubuntu 24.04 and added a regression check for the runner image.
+
+[Run 50453598534](https://github.com/sriramNV/switchQR/actions/runs/50453598534) then passed installation, lint, formatting, type checks and the workspace build. The [job log](https://github.com/sriramNV/switchQR/actions/runs/50453598534/job/155677095695) records 9 configuration tests, 8 export tests and 27 packaged tests. All 44 passed with zero skips.
+
 ## Pending
 
-- [ ] Observe the GitHub Actions run on a configured repository.
 - [ ] Verify hosted services against the configured beta environment.
