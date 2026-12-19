@@ -3,6 +3,6 @@
   "compilerOptions": {
     "outDir": "dist/demo"
   },
-  "files": ["src/main.demo.ts"],
+  "files": ["src/main.demo.ts", "src/db/migrate.demo.ts", "src/db/demo.ts"],
   "include": []
 }

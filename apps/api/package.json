@@ -7,7 +7,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.demo.json && tsc -p tsconfig.hosted.json",
+    "build": "tsc -p tsconfig.demo.json && tsc -p tsconfig.hosted.json && node -e \"require('node:fs').cpSync('src/db/migrations/sqlite','dist/demo/db/migrations/sqlite',{recursive:true})\"",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -16,12 +16,15 @@
     "@nestjs/platform-express": "11.1.16",
     "@nestjs/serve-static": "5.0.4",
     "@switchqr/shared": "workspace:*",
+    "drizzle-orm": "0.45.4",
     "express": "5.2.1",
+    "postgres": "3.4.11",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2"
   },
   "devDependencies": {
     "@types/express": "5.0.6",
-    "@types/node": "24.12.0"
+    "@types/node": "24.12.0",
+    "drizzle-kit": "0.31.11"
   }
 }
