@@ -58,13 +58,31 @@ Capture conventions from the runnable project so every change can be checked the
 
 Hosted services still require [beta verification](delivery.md). The packaged checks exercised both images locally.
 
-### 3. Data model · planned · needs a decision
+### 3. Data model · in progress
+
+<a id="data-model"></a>
 
 Keep the public short name (slug) separate from the internal record ID. Give each editable code one owner and a permanent identity. (basis: Brief §§2, 6 and 7. Identity and ownership underpin every later change)
 
 **Done when:** Ownership, unique slugs, saved designs, changes, plan rights, selected slots and daily UTC totals survive restart. Slugs are never reused. Static content stays outside storage.
 
-- [ ] Design it (spec): `/architect data model`
+**Spec** [0003. Data model](../specs/0003-data-model.md) · [Acceptance criteria](../specs/0003-data-model.md#requirements) · [Build plan](../specs/0003-data-model.md#build-plan)
+
+**Code** [Storage contracts and adapters](../../apps/api/src/db/) · [SQLite migration](../../apps/api/src/db/migrations/sqlite/) · [PostgreSQL migrations](../../supabase/migrations/) · [Verification checklist](../specs/0003-data-model/verify.md)
+
+Feature 3 proves the storage rules with real test databases. Feature 5 connects the demo workspace. The [original file](printing.md) and [downgrade](plans.md) journeys supply the later browser and packaged evidence.
+
+- [x] Design it (spec): `/architect data model`
+- [x] Build it: `/develop data model`
+  - [x] Reopen a saved code with the same owner, design and public address. Prevent duplicate issuance and slug reuse (AC-1, AC-2).
+  - [x] Protect private records and preserve the committed destination, change history and daily totals through failures (AC-3, AC-4, AC-5).
+  - [x] Enforce quotas and saved editing choices without interrupting active links (AC-6, AC-7).
+  - [x] Compare both storage contracts and prove migration recovery on a local copy (AC-8).
+- [ ] Verify it: `/check verify data model`
+- [ ] Test it: `/test data model`
+- [ ] Review it (fresh model): `/check review data model`
+- [ ] Document it: `/document data model`
+- [ ] Reconcile scope and evidence: `/sync`
 
 ### 4. Design system · planned · needs a decision
 

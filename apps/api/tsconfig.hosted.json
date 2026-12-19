@@ -3,6 +3,6 @@
   "compilerOptions": {
     "outDir": "dist/hosted"
   },
-  "files": ["src/main.hosted.ts"],
+  "files": ["src/main.hosted.ts", "src/db/hosted.ts", "src/db/migrate.hosted.ts"],
   "include": []
 }

@@ -1,0 +1,819 @@
+{
+  "id": "3d0dfded-a63e-4dce-802b-4db2f39c52af",
+  "prevId": "eb4ed2e7-2dad-408c-9ff5-0f73f1a43ac4",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "switchqr.access_changes": {
+      "name": "access_changes",
+      "schema": "switchqr",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "code_id": {
+          "name": "code_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "occurred_at": {
+          "name": "occurred_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_kind": {
+          "name": "actor_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_ref": {
+          "name": "actor_ref",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "account_activity": {
+          "name": "account_activity",
+          "columns": [
+            {
+              "expression": "account_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "occurred_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "access_changes_account_id_accounts_id_fk": {
+          "name": "access_changes_account_id_accounts_id_fk",
+          "tableFrom": "access_changes",
+          "columnsFrom": ["account_id"],
+          "tableTo": "accounts",
+          "schemaTo": "switchqr",
+          "columnsTo": ["id"],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        },
+        "access_changes_account_id_code_id_editable_codes_owner_id_id_fk": {
+          "name": "access_changes_account_id_code_id_editable_codes_owner_id_id_fk",
+          "tableFrom": "access_changes",
+          "columnsFrom": ["account_id", "code_id"],
+          "tableTo": "editable_codes",
+          "schemaTo": "switchqr",
+          "columnsTo": ["owner_id", "id"],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "actor_kind": {
+          "name": "actor_kind",
+          "value": "\"switchqr\".\"access_changes\".\"actor_kind\" IN ('owner','system','support')"
+        },
+        "action": {
+          "name": "action",
+          "value": "\"switchqr\".\"access_changes\".\"action\" IN ('plan_changed','selection_locked','paused','resumed','restricted','released')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "switchqr.accounts": {
+      "name": "accounts",
+      "schema": "switchqr",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "auth_user_id": {
+          "name": "auth_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "display_name": {
+          "name": "display_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "selection_state": {
+          "name": "selection_state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'none'"
+        },
+        "selection_limit": {
+          "name": "selection_limit",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "accounts_auth_user_id_unique": {
+          "name": "accounts_auth_user_id_unique",
+          "columns": ["auth_user_id"],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "selection": {
+          "name": "selection",
+          "value": "(\"switchqr\".\"accounts\".\"selection_state\"='none' AND \"switchqr\".\"accounts\".\"selection_limit\" IS NULL) OR\n (\"switchqr\".\"accounts\".\"selection_state\" IN ('pending','locked') AND \"switchqr\".\"accounts\".\"selection_limit\" IS NOT NULL AND \"switchqr\".\"accounts\".\"selection_limit\">0)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "switchqr.destination_changes": {
+      "name": "destination_changes",
+      "schema": "switchqr",
+      "columns": {
+        "code_id": {
+          "name": "code_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "code_version": {
+          "name": "code_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_id": {
+          "name": "actor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "changed_at": {
+          "name": "changed_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "change_type": {
+          "name": "change_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "destination_changes_actor_id_code_id_editable_codes_owner_id_id_fk": {
+          "name": "destination_changes_actor_id_code_id_editable_codes_owner_id_id_fk",
+          "tableFrom": "destination_changes",
+          "columnsFrom": ["actor_id", "code_id"],
+          "tableTo": "editable_codes",
+          "schemaTo": "switchqr",
+          "columnsTo": ["owner_id", "id"],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "destination_changes_code_id_code_version_pk": {
+          "name": "destination_changes_code_id_code_version_pk",
+          "columns": ["code_id", "code_version"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "change_version": {
+          "name": "change_version",
+          "value": "\"switchqr\".\"destination_changes\".\"code_version\">0"
+        },
+        "change_type": {
+          "name": "change_type",
+          "value": "\"switchqr\".\"destination_changes\".\"change_type\" IN ('created','destination_changed')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "switchqr.editable_codes": {
+      "name": "editable_codes",
+      "schema": "switchqr",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "create_key": {
+          "name": "create_key",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "create_fingerprint": {
+          "name": "create_fingerprint",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content_type": {
+          "name": "content_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "destination": {
+          "name": "destination",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "design_version": {
+          "name": "design_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "foreground": {
+          "name": "foreground",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'#14231F'"
+        },
+        "logo_key": {
+          "name": "logo_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "folder_id": {
+          "name": "folder_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "paused": {
+          "name": "paused",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "restricted": {
+          "name": "restricted",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "free_slot": {
+          "name": "free_slot",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "owner_page": {
+          "name": "owner_page",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "membership": {
+          "name": "membership",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "folder_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "editable_codes_owner_id_accounts_id_fk": {
+          "name": "editable_codes_owner_id_accounts_id_fk",
+          "tableFrom": "editable_codes",
+          "columnsFrom": ["owner_id"],
+          "tableTo": "accounts",
+          "schemaTo": "switchqr",
+          "columnsTo": ["id"],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        },
+        "editable_codes_owner_id_folder_id_folders_owner_id_id_fk": {
+          "name": "editable_codes_owner_id_folder_id_folders_owner_id_id_fk",
+          "tableFrom": "editable_codes",
+          "columnsFrom": ["owner_id", "folder_id"],
+          "tableTo": "folders",
+          "schemaTo": "switchqr",
+          "columnsTo": ["owner_id", "id"],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "editable_codes_slug_unique": {
+          "name": "editable_codes_slug_unique",
+          "columns": ["slug"],
+          "nullsNotDistinct": false
+        },
+        "editable_codes_owner_id_id_unique": {
+          "name": "editable_codes_owner_id_id_unique",
+          "columns": ["owner_id", "id"],
+          "nullsNotDistinct": false
+        },
+        "editable_codes_owner_id_create_key_unique": {
+          "name": "editable_codes_owner_id_create_key_unique",
+          "columns": ["owner_id", "create_key"],
+          "nullsNotDistinct": false
+        },
+        "editable_codes_owner_id_free_slot_unique": {
+          "name": "editable_codes_owner_id_free_slot_unique",
+          "columns": ["owner_id", "free_slot"],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "slug_format": {
+          "name": "slug_format",
+          "value": "\"switchqr\".\"editable_codes\".\"slug\" ~ '^[0-9a-f]{32}$'"
+        },
+        "fingerprint_format": {
+          "name": "fingerprint_format",
+          "value": "\"switchqr\".\"editable_codes\".\"create_fingerprint\" ~ '^[0-9a-f]{64}$'"
+        },
+        "content": {
+          "name": "content",
+          "value": "\"switchqr\".\"editable_codes\".\"content_type\" IN ('website','whatsapp','social')"
+        },
+        "color": {
+          "name": "color",
+          "value": "\"switchqr\".\"editable_codes\".\"foreground\" ~ '^#[0-9A-F]{6}$'"
+        },
+        "positive_versions": {
+          "name": "positive_versions",
+          "value": "\"switchqr\".\"editable_codes\".\"design_version\">0 AND \"switchqr\".\"editable_codes\".\"version\">0 AND \"switchqr\".\"editable_codes\".\"free_slot\">0"
+        },
+        "code_times": {
+          "name": "code_times",
+          "value": "\"switchqr\".\"editable_codes\".\"updated_at\">=\"switchqr\".\"editable_codes\".\"created_at\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "switchqr.folders": {
+      "name": "folders",
+      "schema": "switchqr",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name_key": {
+          "name": "name_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "folders_owner_id_accounts_id_fk": {
+          "name": "folders_owner_id_accounts_id_fk",
+          "tableFrom": "folders",
+          "columnsFrom": ["owner_id"],
+          "tableTo": "accounts",
+          "schemaTo": "switchqr",
+          "columnsTo": ["id"],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "folders_owner_id_id_unique": {
+          "name": "folders_owner_id_id_unique",
+          "columns": ["owner_id", "id"],
+          "nullsNotDistinct": false
+        },
+        "folders_owner_id_name_key_unique": {
+          "name": "folders_owner_id_name_key_unique",
+          "columns": ["owner_id", "name_key"],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "switchqr.abuse_reports": {
+      "name": "abuse_reports",
+      "schema": "switchqr",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "category": {
+          "name": "category",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "submitted_at": {
+          "name": "submitted_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "review_state": {
+          "name": "review_state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        }
+      },
+      "indexes": {
+        "review_queue": {
+          "name": "review_queue",
+          "columns": [
+            {
+              "expression": "review_state",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "submitted_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "abuse_reports_slug_editable_codes_slug_fk": {
+          "name": "abuse_reports_slug_editable_codes_slug_fk",
+          "tableFrom": "abuse_reports",
+          "columnsFrom": ["slug"],
+          "tableTo": "editable_codes",
+          "schemaTo": "switchqr",
+          "columnsTo": ["slug"],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "category": {
+          "name": "category",
+          "value": "\"switchqr\".\"abuse_reports\".\"category\" IN ('phishing','malware','spam','other')"
+        },
+        "review_state": {
+          "name": "review_state",
+          "value": "\"switchqr\".\"abuse_reports\".\"review_state\" IN ('pending','dismissed','upheld')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "switchqr.daily_scans": {
+      "name": "daily_scans",
+      "schema": "switchqr",
+      "columns": {
+        "code_id": {
+          "name": "code_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "utc_day": {
+          "name": "utc_day",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "request_count": {
+          "name": "request_count",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "last_request_at": {
+          "name": "last_request_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "daily_scans_code_id_editable_codes_id_fk": {
+          "name": "daily_scans_code_id_editable_codes_id_fk",
+          "tableFrom": "daily_scans",
+          "columnsFrom": ["code_id"],
+          "tableTo": "editable_codes",
+          "schemaTo": "switchqr",
+          "columnsTo": ["id"],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "daily_scans_code_id_utc_day_pk": {
+          "name": "daily_scans_code_id_utc_day_pk",
+          "columns": ["code_id", "utc_day"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "positive_count": {
+          "name": "positive_count",
+          "value": "\"switchqr\".\"daily_scans\".\"request_count\">0"
+        },
+        "same_day": {
+          "name": "same_day",
+          "value": "(\"switchqr\".\"daily_scans\".\"last_request_at\" AT TIME ZONE 'UTC')::date=\"switchqr\".\"daily_scans\".\"utc_day\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "switchqr.subscriptions": {
+      "name": "subscriptions",
+      "schema": "switchqr",
+      "columns": {
+        "account_id": {
+          "name": "account_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "provider_ref": {
+          "name": "provider_ref",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "plan": {
+          "name": "plan",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'free'"
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "paid_through": {
+          "name": "paid_through",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cancel_at_end": {
+          "name": "cancel_at_end",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "subscriptions_account_id_accounts_id_fk": {
+          "name": "subscriptions_account_id_accounts_id_fk",
+          "tableFrom": "subscriptions",
+          "columnsFrom": ["account_id"],
+          "tableTo": "accounts",
+          "schemaTo": "switchqr",
+          "columnsTo": ["id"],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "subscriptions_provider_ref_unique": {
+          "name": "subscriptions_provider_ref_unique",
+          "columns": ["provider_ref"],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "subscription_version": {
+          "name": "subscription_version",
+          "value": "\"switchqr\".\"subscriptions\".\"version\">0"
+        },
+        "valid_status": {
+          "name": "valid_status",
+          "value": "\"switchqr\".\"subscriptions\".\"status\" IN ('active','expired')"
+        },
+        "valid_term": {
+          "name": "valid_term",
+          "value": "(\"switchqr\".\"subscriptions\".\"plan\"='free' AND \"switchqr\".\"subscriptions\".\"status\"='active' AND \"switchqr\".\"subscriptions\".\"paid_through\" IS NULL AND NOT \"switchqr\".\"subscriptions\".\"cancel_at_end\") OR\n (\"switchqr\".\"subscriptions\".\"plan\"='pro' AND \"switchqr\".\"subscriptions\".\"paid_through\" IS NOT NULL AND (\"switchqr\".\"subscriptions\".\"status\"='active' OR NOT \"switchqr\".\"subscriptions\".\"cancel_at_end\"))"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {
+    "switchqr": "switchqr"
+  },
+  "views": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
