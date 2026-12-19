@@ -73,6 +73,7 @@ test('Tooling AC-2 formatting flags source differences and skips the lockfile', 
 test('Tooling AC-3 CI checks pushes and pull requests with the pinned toolchain', () => {
   const workflow = read('.github/workflows/lifecycle.yml');
   assert.match(workflow, /^on:\s*\[(?:push,\s*pull_request|pull_request,\s*push)\]\s*$/m);
+  assert.match(workflow, /^\s+runs-on:\s*ubuntu-24\.04\s*$/m);
   assert.match(workflow, /^\s+node-version-file:\s*\.node-version\s*$/m);
   const commands = workflow
     .split(/\r?\n/)
