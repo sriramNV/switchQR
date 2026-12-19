@@ -1,4 +1,4 @@
-name: SwitchQR lifecycle
+name: SwitchQR checks
 on: [push, pull_request]
 
 permissions:
@@ -15,17 +15,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - name: Validate scope and review evidence
-        run: node workflow.mjs check
-      - name: Test coordinator before scaffolding
-        if: ${{ hashFiles('package.json') == '' }}
-        run: node --test scripts/lifecycle/runtime.test.mjs scripts/lifecycle/workflow.test.mjs
-      - name: Check the packaged application and coordinator
-        if: ${{ hashFiles('package.json') != '' }}
-        env:
-          NEXT_TELEMETRY_DISABLED: '1'
+      - name: Install dependencies and Chromium
         run: |
           corepack enable
           pnpm install --frozen-lockfile
           pnpm exec playwright install --with-deps chromium
-          node workflow.mjs gates
+      - name: Check the workspace and packaged application
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          pnpm run lint
+          pnpm run format:check
+          pnpm run typecheck
+          pnpm run test
+          pnpm run build
+          pnpm run test:export
+          pnpm run test:packaged

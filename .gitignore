@@ -1,4 +1,4 @@
-# Local automation and development output
+# Local test fixtures and development output
 .switchqr/
 node_modules/
 .next/

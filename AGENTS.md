@@ -1,9 +1,9 @@
 # SwitchQR
 
-## Automatic workflow
-Read [the project policy](docs/lifecycle.md) and [the engineering guide](workflow-guide.md) before lifecycle work. For ordinary implementation requests use `node workflow.mjs status`, then `next`, `add`, `fix` or `resume` as appropriate. Use `run` for an explicit backlog request. A runner stage executes only its assigned skill and returns evidence. Never start a nested run.
+## Manual workflow
+Read [the project policy](docs/lifecycle.md) and [the engineering guide](workflow-guide.md) before lifecycle work. The owner initiates each phase. Work only on the requested phase, report its evidence and stop. Never start another phase or backlog item automatically.
 
-The owner delegates routine decisions, local edits, tests, fixes, reviews, documentation, status updates and local milestone commits. Apply the defaults in the policy instead of repeating skill questionnaires. Ask only about material exceptions or actions that lack authorization. Respect explicit limits such as a request for review only.
+Within the requested phase, apply the defaults in the policy instead of repeating skill questionnaires. Ask only about material exceptions or actions that lack authorization. Respect explicit limits such as a request for review only.
 
 ## Stack
 The [architecture decision](docs/specs/0001-stack-and-architecture.md#proposed-stack) defines the stack. The scaffold pins Node.js `24.24.0`, pnpm `10.32.1` and strict TypeScript `5.9.3`. Next.js `16.2.6` App Router and React `19.2.6` build the static site. NestJS `11.1.16` with Express `5.2.1` and `@nestjs/serve-static` `5.0.4` serves it from one Node process. Docker and Compose package the demo. Playwright `1.58.2` drives browser checks.
@@ -46,9 +46,9 @@ Run the root tooling scripts in `package.json`.
 ## Commands
 The pnpm workspace uses one root lockfile and shares strict TypeScript settings through [`tsconfig.base.json`](tsconfig.base.json). Run commands from the repository root. The recursive build compiles `@switchqr/shared` before its consumers and refreshes their injected copies after the shared build.
 
-Use the pinned Node.js and pnpm versions with `pnpm install --frozen-lockfile`. The scaffold tests use Node's built in test runner. [The lifecycle CI workflow](.github/workflows/lifecycle.yml) runs the local gates after a frozen install and Playwright Chromium setup.
+Use the pinned Node.js and pnpm versions with `pnpm install --frozen-lockfile`. The scaffold tests use Node's built in test runner. [CI](.github/workflows/lifecycle.yml) runs the workspace checks after a frozen install and Playwright Chromium setup.
 
-`node workflow.mjs check` validates the scope and closure evidence. `node --test scripts/lifecycle/runtime.test.mjs scripts/lifecycle/workflow.test.mjs` tests orchestration. Run `pnpm run build` to build the workspace, `pnpm test` for configuration, `pnpm run test:export` for the browser export boundary and `pnpm run test:packaged` for Docker and browser checks.
+Run `pnpm run build` to build the workspace, `pnpm test` for configuration, `pnpm run test:export` for the browser export boundary and `pnpm run test:packaged` for Docker and browser checks.
 
 `pnpm dev` builds the workspace and serves the local demo on `127.0.0.1:3000` by default. Run `pnpm run build:web` for the static export and `pnpm run build:api` to compile both API targets. Run `pnpm lint`, `pnpm format:check` and `pnpm typecheck` before committing. Use `pnpm format` to apply Prettier.
 

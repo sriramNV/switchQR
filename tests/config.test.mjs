@@ -74,11 +74,22 @@ test('Tooling AC-3 CI checks pushes and pull requests with the pinned toolchain'
   const workflow = read('.github/workflows/lifecycle.yml');
   assert.match(workflow, /^on:\s*\[(?:push,\s*pull_request|pull_request,\s*push)\]\s*$/m);
   assert.match(workflow, /^\s+node-version-file:\s*\.node-version\s*$/m);
-  assert.match(workflow, /^\s+run: node workflow\.mjs check\s*$/m);
-  assert.match(
-    workflow,
-    /^\s+corepack enable\r?\n\s+pnpm install --frozen-lockfile\r?\n\s+pnpm exec playwright install --with-deps chromium\r?\n\s+node workflow\.mjs gates\s*$/m,
-  );
+  const commands = workflow
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(line => /^(corepack|pnpm) /.test(line));
+  assert.deepEqual(commands, [
+    'corepack enable',
+    'pnpm install --frozen-lockfile',
+    'pnpm exec playwright install --with-deps chromium',
+    'pnpm run lint',
+    'pnpm run format:check',
+    'pnpm run typecheck',
+    'pnpm run test',
+    'pnpm run build',
+    'pnpm run test:export',
+    'pnpm run test:packaged',
+  ]);
 });
 
 test('AC-4 demo defaults need no external configuration', () => {

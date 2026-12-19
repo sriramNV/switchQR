@@ -27,9 +27,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Lifecycle CI reads the exact Node version from `.node-version` and installs Playwright Chromium and its system dependencies after the frozen pnpm install. Browser checks run on pushes and pull requests.
 - The root, web, API and shared package guides document workspace commands, build outputs and package boundaries.
-- The Windows workflow checks that its restricted sandbox can start before launching or resuming a milestone. It retries a transient startup failure once and records a blocker if the check still fails.
-- Both workflow check sequences require `pnpm run test:export` to verify the browser export boundary.
-
-### Fixed
-
-- Batch runs resume the remaining milestones after a failed startup check, including from checkpoints created before the batch limit was saved.
+- The owner starts each development phase manually. CI runs the workspace and packaged checks directly through pnpm.
