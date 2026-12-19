@@ -38,7 +38,7 @@ The dates are targets. Reserve time for GA checks throughout the week. If time r
 
 ## At a glance
 
-**Feature 2 is complete.** [Spec 0002](../specs/0002-coding-standards-and-tooling.md) records the tooling decision. The [verification checklist](../specs/coding-standards-and-tooling/verify.md#github-actions) links to the successful run of all 44 tests on `main`. Hosted beta verification remains pending.
+**Feature 2 · done.** The [phase checklist](foundation.md#feature-2-phase-checklist) covers the completed `/audit`, development, verification, tests, repairs, review, documentation and sync. The team skipped `/architect` and accepted [spec 0002](../specs/0002-coding-standards-and-tooling.md) retrospectively. [All 44 CI tests passed](../specs/coding-standards-and-tooling/verify.md#github-actions) on `main`. Hosted beta verification remains pending.
 
 | # | Feature | Phase | Status |
 |---|---|---|---|

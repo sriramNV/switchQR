@@ -33,18 +33,30 @@ Capture conventions from the runnable project so every change can be checked the
 
 **Done when:** The root project guide reflects the actual workspace. Commands for development, formatting, lint, type checks, tests, site export and server compilation work from the root.
 
-**Spec** [0002. Coding standards and tooling](../specs/0002-coding-standards-and-tooling.md) is accepted. It records the decision retrospectively because the original work started with `/audit` and skipped `/architect`.
+#### Feature 2 phase checklist
 
-**Code** [Root scripts](../../package.json), [ESLint](../../eslint.config.mjs), [Prettier](../../.prettierrc.json) and [SwitchQR checks](../../.github/workflows/lifecycle.yml).
+**Architecture · skipped.** The [original phase history](../workflow/2.json) starts with `/audit`. The team skipped `/architect` before development. [Spec 0002](../specs/0002-coding-standards-and-tooling.md) was accepted retrospectively and defines AC-1 through AC-3.
 
-**Evidence** All eight [local checks](../specs/coding-standards-and-tooling/verify.md) passed. The [independent review](../reviews/2026-12-18-feat-workflow-automation-11b1a7c6-2.md) confirmed both original findings were resolved. On 19 December 2026, [GitHub Actions](https://github.com/sriramNV/switchQR/actions/runs/50453598534) passed all 44 tests on `main` at `5ec451b`.
+- [x] **Audit · done** (`/audit`, AC-1)
+  - [x] Matched the [root guide](../../AGENTS.md) and the web, API and shared guides to their manifests, scripts, output paths and strict TypeScript settings.
+  - [x] Confirmed the Node.js `24.24.0` and pnpm `10.32.1` pins. All five configuration tests available at audit time passed.
+- [x] **Development** (`/develop`, AC-2 and AC-3)
+  - [x] Added [root commands](../../package.json) for local development, [ESLint](../../eslint.config.mjs), [Prettier](../../.prettierrc.json), strict type checks and independent web and API builds.
+  - [x] Configured [CI](../../.github/workflows/lifecycle.yml) to install frozen dependencies and Chromium on pushes and pull requests.
+- [x] **Verification** (`/check verify`) passed all eight [local checks](../specs/coding-standards-and-tooling/verify.md#final-feature-2-evidence).
+  - [x] A clean frozen install preserved the single lockfile (AC-1).
+  - [x] `pnpm dev` served `/` and `/health` on loopback with HTTP 200. The checks rejected unformatted code, explicit `any` and an incompatible assignment (AC-2).
+  - [x] Starting without build outputs, `pnpm run build:web` generated the homepage and `pnpm run build:api` compiled both demo and hosted entry points (AC-3).
+- [x] **Regression tests** (`/test`) covered [configuration and tooling](../../tests/config.test.mjs) and [clean builds and export](../../tests/foundation/export.test.mjs). The local checks also passed the [Docker and Chromium suite](../../tests/foundation/package.test.mjs).
+- [x] **Repairs and repeat checks** (`/debug`) addressed the [first review](../reviews/2026-12-18-feat-workflow-automation-11b1a7c6-0.md) and a Windows failure found during verification.
+  - [x] Restricted the development listener to `127.0.0.1` and made the build tests start without stale output.
+  - [x] Moved clean build fixtures to the checkout drive so offline installs could use the pnpm store. Repeated verification, tests and local checks successfully.
+- [x] **Independent review** (`/check review`) confirmed both original findings were resolved. The [final review](../reviews/2026-12-18-feat-workflow-automation-11b1a7c6-2.md) found no further issues.
+- [x] **Documentation** (`/document`) recorded the commands, local results and rollback procedure in the [changelog](../../CHANGELOG.md#unreleased).
+- [x] **Scope sync** (`/sync`) marked Feature 2 done in [`bf1497f`](https://github.com/sriramNV/switchQR/commit/bf1497fa616b458a9f6749f34499234c7c2d51bc). The follow-up linked the accepted spec and completed the [verification checklist](../specs/coding-standards-and-tooling/verify.md).
+- [x] **GitHub Actions** passed on `main` at `5ec451b` after the Ubuntu 24.04 runner fix. [Run 50453598534](https://github.com/sriramNV/switchQR/actions/runs/50453598534) passed 9 configuration, 8 export and 27 packaged tests with zero skips.
 
-- [x] Capture conventions and tooling: `/audit`
-- [x] Build it: `/develop coding standards and tooling`
-- [x] Verify it: `/check verify coding standards and tooling`
-- [x] Test it: `/test coding standards and tooling`
-- [x] Review it (fresh model): `/check review coding standards and tooling`
-- [x] Document it: `/document coding standards and tooling`
+Hosted services still require [beta verification](delivery.md). The packaged checks exercised both images locally.
 
 ### 3. Data model · planned · needs a decision
 
