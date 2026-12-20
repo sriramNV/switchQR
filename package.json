@@ -18,7 +18,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "pnpm --filter @switchqr/shared run build && pnpm -r run typecheck",
-    "test": "pnpm run build:api && node --test tests/config.test.mjs tests/data-model/rules.test.mjs tests/data-model/sqlite.test.mjs",
+    "test": "pnpm run build:api && node --test tests/config.test.mjs tests/data-model/rules.test.mjs tests/data-model/sqlite.test.mjs tests/demo/workspace.test.mjs",
     "test:export": "node --test --test-concurrency=1 tests/foundation/export.test.mjs tests/design-system/design-system.test.mjs",
     "test:postgres": "pnpm run build:api && node --test tests/data-model/postgres.test.mjs",
     "test:packaged": "pnpm run test:postgres && node --test tests/foundation/package.test.mjs"

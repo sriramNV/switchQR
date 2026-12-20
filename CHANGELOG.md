@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+**Persistent demo workspace.** Local visitors can enter a Free personal workspace, save a display name and return after container recreation using the same data volume. A separate sample workspace contains three example codes with synthetic scan history and a paused code. Sessions end on restart. The hosted target excludes demo entry and profile routes. [Spec 0005](docs/specs/0005-persistent-demo-workspace.md)
+
+**Demo workspace validation and rollback.** Nine demo regression tests passed locally, including hosted route protection and session rotation. The export test environment uses isolated in-memory storage. Local lint, formatting, type checks, tests, build, export and packaged gates passed. Hosted service integration remains pending. To roll back, stop the app and use a compatible image with the same data volume. Preserve the public origin and back up the database before changing versions. [Test results](docs/specs/0005-persistent-demo-workspace/test-results.md) · [Review](docs/reviews/2026-12-20-persistent-demo-workspace-export-followup.md) · [Operating instructions](README.md#demo-workspace)
+
 **Design system.** The local homepage shows the generator layout and a labeled QR placeholder. The `/design-system/` gallery demonstrates shared controls, feedback and dialogs in light and dark themes. QR encoding and downloads remain pending. [Spec 0004](docs/specs/0004-design-system.md) · [Verification](docs/specs/0004-design-system/verify.md)
 
 **Design system validation.** The recorded local checks cover keyboard use, contrast, reduced motion and layouts at 360, 768 and 1440 px. The owner approved the design system and deferred the remaining issue where Shift+Tab can escape a dialog containing an unselected radio group. [Review](docs/reviews/2026-12-20-feat-design-system.md)

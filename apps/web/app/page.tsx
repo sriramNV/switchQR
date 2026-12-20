@@ -1,4 +1,5 @@
 import { Button } from '../components/ui/button';
+import { DemoEntryLink } from '../components/demo-entry-link';
 import { DownloadIcon } from '../components/ui/icons';
 import { Notice } from '../components/ui/notice';
 import { Panel } from '../components/ui/panel';
@@ -16,6 +17,9 @@ export default function HomePage() {
           Print once, then change where the code points later. Fixed codes keep their address
           forever.
         </p>
+        <div className="demo-row">
+          <DemoEntryLink className="button button--primary">Open demo workspace</DemoEntryLink>
+        </div>
       </div>
 
       <div className="generator">

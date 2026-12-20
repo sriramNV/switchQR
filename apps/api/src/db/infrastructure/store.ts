@@ -9,7 +9,16 @@ import type {
   Storage,
   Resolution,
 } from '../application/contracts.js';
-import { days, fields, requireValue, StorageError, text, utcDay, uuid } from '../domain/rules.js';
+import {
+  days,
+  fields,
+  profileName,
+  requireValue,
+  StorageError,
+  text,
+  utcDay,
+  uuid,
+} from '../domain/rules.js';
 import { readOrigin } from '../../config/server.js';
 import { account, assignSlot, logAccess, type Account } from './accounts.js';
 import {
@@ -116,6 +125,45 @@ export class Store implements Storage {
       return {
         id: profile.id,
         subject,
+        email: profile.email,
+        displayName: profile.display_name,
+        createdAt: milliseconds(profile.created_at),
+      };
+    });
+  }
+  getProfile(owner: string) {
+    return this.run('getProfile', false, async db => {
+      uuid(owner);
+      const [profile] = await db.query<{
+        id: string;
+        auth_user_id: string;
+        email: string;
+        display_name: string;
+        created_at: number | string;
+      }>('SELECT id,auth_user_id,email,display_name,created_at FROM accounts WHERE id=?', owner);
+      requireValue(profile, 'UNAUTHENTICATED');
+      return {
+        id: profile.id,
+        subject: profile.auth_user_id,
+        email: profile.email,
+        displayName: profile.display_name,
+        createdAt: milliseconds(profile.created_at),
+      };
+    });
+  }
+  updateProfile(owner: string, value: string) {
+    return this.withAccount('updateProfile', owner, true, async (db, a) => {
+      const displayName = profileName(value);
+      await db.query('UPDATE accounts SET display_name=? WHERE id=?', displayName, a.id);
+      const [profile] = await db.query<{
+        email: string;
+        display_name: string;
+        created_at: number | string;
+      }>('SELECT email,display_name,created_at FROM accounts WHERE id=?', a.id);
+      requireValue(profile, 'STORAGE_UNAVAILABLE');
+      return {
+        id: a.id,
+        subject: a.subject,
         email: profile.email,
         displayName: profile.display_name,
         createdAt: milliseconds(profile.created_at),

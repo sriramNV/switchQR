@@ -38,7 +38,11 @@ export function sendNotFoundPage(response: Response, directory: string): void {
     );
 }
 
-export function serveSite(directory: string): RequestHandler {
+export function serveSite(
+  directory: string,
+  options: { hiddenPaths?: readonly string[] } = {},
+): RequestHandler {
+  const hidden = (options.hiddenPaths ?? []).map(path => path.toLowerCase());
   const serve = express.static(directory, {
     redirect: false,
     maxAge: 0,
@@ -66,7 +70,15 @@ export function serveSite(directory: string): RequestHandler {
       return;
     }
 
-    const exportPath = normalize(path).replaceAll('\\', '/').replace(/\/+$/, '').toLowerCase();
+    const exportPath = normalize(path)
+      .replaceAll('\\', '/')
+      .replace(/\/{2,}/g, '/')
+      .replace(/\/+$/, '')
+      .toLowerCase();
+    if (hidden.some(prefix => ownsPath(exportPath, prefix))) {
+      next();
+      return;
+    }
     if (errorPagePaths.has(exportPath)) {
       sendNotFoundPage(response, directory);
       return;

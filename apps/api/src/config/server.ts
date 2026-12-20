@@ -1,7 +1,8 @@
 export type Environment = Readonly<Record<string, string | undefined>>;
-type Mode = 'demo' | 'hosted';
+export type Mode = 'demo' | 'hosted';
 
 export interface ServerConfig {
+  mode: Mode;
   port: number;
   publicOrigin: string;
 }
@@ -63,6 +64,7 @@ export function readServerConfig(
   }
 
   return {
+    mode,
     port,
     publicOrigin: readOrigin(
       environment.PUBLIC_ORIGIN ?? defaultOrigin,

@@ -1,4 +1,3 @@
-import { startServer } from './bootstrap.js';
-import { readDemoConfig } from './config/demo.js';
+import { startDemo } from './demo/start.js';
 
-void startServer(() => readDemoConfig(process.env));
+await startDemo();

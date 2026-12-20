@@ -75,6 +75,8 @@ export type Resolution = { active: true; id: string; destination: string } | { a
 
 export interface Storage {
   openAccount(identity: Identity): Promise<Profile>;
+  getProfile(owner: string): Promise<Profile>;
+  updateProfile(owner: string, displayName: string): Promise<Profile>;
   getOwned(owner: string, id: string): Promise<State & { code: Owned }>;
   listOwned(
     owner: string,

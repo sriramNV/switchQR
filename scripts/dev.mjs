@@ -1,5 +1,5 @@
-import { startServer } from '../apps/api/dist/demo/bootstrap.js';
-import { readDemoConfig } from '../apps/api/dist/demo/config/demo.js';
+import { startDemo } from '../apps/api/dist/demo/demo/start.js';
 
 process.env.PUBLIC_DIR ??= 'apps/web/out';
-await startServer(() => readDemoConfig(process.env), '127.0.0.1');
+process.env.DEMO_DATABASE_FILE ??= '.switchqr/demo.sqlite';
+await startDemo(process.env, '127.0.0.1');

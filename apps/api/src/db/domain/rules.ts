@@ -30,6 +30,12 @@ export function text(value: unknown): string {
   requireValue(typeof value === 'string' && value.trim() && !/[\p{Cc}]/u.test(value));
   return value.trim();
 }
+export function profileName(value: unknown): string {
+  requireValue(typeof value === 'string' && !/[\p{Cc}]/u.test(value));
+  const normalized = value.normalize('NFC').trim();
+  requireValue(normalized.length > 0 && [...normalized].length <= 80);
+  return normalized;
+}
 export function fields(input: object, allowed: string[]) {
   requireValue(
     input &&

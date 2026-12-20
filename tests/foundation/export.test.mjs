@@ -203,7 +203,12 @@ describe('Workspace build', () => {
 });
 
 function demoEnvironment(overrides = {}) {
-  return { APP_MODE: 'demo', BILLING_ENABLED: 'false', ...overrides };
+  return {
+    APP_MODE: 'demo',
+    BILLING_ENABLED: 'false',
+    DEMO_DATABASE_FILE: ':memory:',
+    ...overrides,
+  };
 }
 
 function installCleanWorkspace(t) {

@@ -94,8 +94,13 @@ test('Tooling AC-3 CI checks pushes and pull requests with the pinned toolchain'
 });
 
 test('AC-4 demo defaults need no external configuration', () => {
-  assert.deepEqual(readDemoConfig({}), { port: 3000, publicOrigin: 'http://localhost:3000' });
+  assert.deepEqual(readDemoConfig({}), {
+    mode: 'demo',
+    port: 3000,
+    publicOrigin: 'http://localhost:3000',
+  });
   assert.deepEqual(readDemoConfig({ PORT: '4000', PUBLIC_ORIGIN: 'http://example.test:4000/' }), {
+    mode: 'demo',
     port: 4000,
     publicOrigin: 'http://example.test:4000',
   });
@@ -128,7 +133,7 @@ test('AC-4 demo accepts the port bounds and normalizes an IPv6 origin', () => {
         BILLING_ENABLED: 'false',
         PUBLIC_ORIGIN: 'http://[::1]:80/',
       }),
-      { port, publicOrigin: 'http://[::1]' },
+      { mode: 'demo', port, publicOrigin: 'http://[::1]' },
     );
   }
   assert.throws(() => readDemoConfig({ APP_MODE: 'hosted' }), {
@@ -144,7 +149,11 @@ test('hosted startup requires its own settings and keeps billing disabled', () =
     DATABASE_URL: 'postgresql://database.example.test/switchqr',
     SUPABASE_STORAGE_BUCKET: 'logos',
   };
-  assert.deepEqual(readHostedConfig(hosted), { port: 3000, publicOrigin: hosted.PUBLIC_ORIGIN });
+  assert.deepEqual(readHostedConfig(hosted), {
+    mode: 'hosted',
+    port: 3000,
+    publicOrigin: hosted.PUBLIC_ORIGIN,
+  });
   const invalid = {
     APP_MODE: 'demo',
     PUBLIC_ORIGIN: 'http://qr.example.test',

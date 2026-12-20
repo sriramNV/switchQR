@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { access } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { Module, ShutdownSignal } from '@nestjs/common';
+import { Module, ShutdownSignal, type Provider, type Type } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ExpressAdapter, type NestExpressApplication } from '@nestjs/platform-express';
 import { ServeStaticModule } from '@nestjs/serve-static';
@@ -10,10 +10,24 @@ import { HealthController } from './health/presentation/health.controller.js';
 import { NotFoundFilter } from './site/presentation/not-found.filter.js';
 import { hashedAssetsPath, serveSite } from './site/presentation/serve-site.js';
 
-export async function startServer(readConfig: () => ServerConfig, host = '0.0.0.0'): Promise<void> {
+export interface ServerSetup {
+  controllers: Type<unknown>[];
+  providers: Provider[];
+  shutdown: () => Promise<void>;
+}
+
+export async function startServer(
+  readConfig: () => ServerConfig,
+  host = '0.0.0.0',
+  setup?: (config: ServerConfig) => ServerSetup | Promise<ServerSetup>,
+): Promise<void> {
+  let app: NestExpressApplication | undefined;
+  let cleanup: (() => Promise<void>) | undefined;
   try {
     const config = readConfig();
     const publicDirectory = resolve(process.env.PUBLIC_DIR ?? 'public');
+    const plugin = await setup?.(config);
+    cleanup = plugin?.shutdown;
     await Promise.all(['index.html', '404.html'].map(file => access(join(publicDirectory, file))));
 
     @Module({
@@ -28,21 +42,29 @@ export async function startServer(readConfig: () => ServerConfig, host = '0.0.0.
           serveStaticOptions: { immutable: true, maxAge: '1y', redirect: false, index: false },
         }),
       ],
-      controllers: [HealthController],
+      controllers: [HealthController, ...(plugin?.controllers ?? [])],
+      providers: plugin?.providers ?? [],
     })
     class AppModule {}
 
-    const app = await NestFactory.create<NestExpressApplication>(AppModule, new ExpressAdapter(), {
+    app = await NestFactory.create<NestExpressApplication>(AppModule, new ExpressAdapter(), {
       abortOnError: false,
       logger: false,
     });
     app.disable('x-powered-by');
-    app.use(serveSite(publicDirectory));
+    app.use(
+      serveSite(
+        publicDirectory,
+        config.mode === 'hosted' ? { hiddenPaths: ['/demo', '/workspace'] } : {},
+      ),
+    );
     app.useGlobalFilters(new NotFoundFilter(publicDirectory));
     app.enableShutdownHooks([ShutdownSignal.SIGTERM], { useProcessExit: true });
     await app.listen(config.port, host);
     console.info(JSON.stringify({ event: 'server_ready', port: config.port }));
   } catch (error) {
+    await app?.close().catch(() => undefined);
+    await cleanup?.().catch(() => undefined);
     const message =
       error instanceof ConfigurationError ? error.message : 'Application startup failed.';
     console.error(message);

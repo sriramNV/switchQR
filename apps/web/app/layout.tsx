@@ -1,6 +1,7 @@
 import { healthPath } from '@switchqr/shared';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { DemoEntryLink } from '../components/demo-entry-link';
 import './styles.css';
 
 export const metadata: Metadata = {
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <footer className="site-footer">
           <p className="site-footer__tagline">Print once. Change anytime.</p>
           <nav className="site-footer__nav" aria-label="Site links">
+            <DemoEntryLink>Demo workspace</DemoEntryLink>
             <a href="/design-system/">Design system</a>
             <a href={healthPath}>Service health</a>
           </nav>

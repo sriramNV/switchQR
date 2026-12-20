@@ -104,10 +104,16 @@ Use English and aim for WCAG 2.2 AA. Put the real QR preview and the next action
 
 ## Skeleton
 
-### 5. Persistent demo workspace · planned
+### 5. Persistent demo workspace · done
+
+**Spec** [Persistent demo workspace](../specs/0005-persistent-demo-workspace.md)
 
 Prove the packaged app can load a real account before adding QR creation. (basis: Brief §§6, 8 and 9. This first round trip uses the foundation decisions)
 
 **Done when:** A fresh local start shows an empty Free workspace. The separate sample workspace labels synthetic history and includes a paused code. A saved display name survives container recreation with the same volume. Health checks leave data unchanged and unknown routes give the correct errors.
 
-- [ ] Build it: `/develop persistent demo workspace`
+- [x] Build it: `/develop persistent demo workspace`
+- [x] Verify it: `/check verify persistent demo workspace` ([evidence](../specs/0005-persistent-demo-workspace/verify.md))
+- [x] Test it: `/test persistent demo workspace` ([regression results](../specs/0005-persistent-demo-workspace/test-results.md))
+- [x] Review it (current model): `/check review persistent demo workspace` ([blocked findings](../reviews/2026-12-20-feat-persistent-demo-workspace.md#current-model-follow-up-review))
+- [x] Document it: `/document` ([changelog](../../CHANGELOG.md#unreleased) and [operating instructions](../../README.md#demo-workspace))
