@@ -1,5 +1,11 @@
 # Design system verification
 
+## Merge checks on 20 December 2026
+
+On Windows with Node.js 24.24.0 and pnpm 10.32.1, the uncommitted `feat/design-system` tree based on `c585a69` passed `pnpm run lint`, `pnpm run format:check`, `pnpm run typecheck`, `pnpm run test`, `pnpm run build`, `pnpm run test:export` and `pnpm run test:packaged`. The local runs passed 33 unit and SQLite checks, 22 export checks, 23 PostgreSQL checks and 27 packaged checks.
+
+The owner approved the feature and deferred the unselected radio focus issue recorded in the [review](../../reviews/2026-12-20-feat-design-system.md). Workspace rendering and encoded QR behavior remain pending for their respective features.
+
 ## Earlier local evidence
 
 Revision `c585a69` with the earlier uncommitted design system changes. Windows, Node.js 24.24.0, Next.js 16.2.6, Playwright 1.58.2 with installed Microsoft Edge.

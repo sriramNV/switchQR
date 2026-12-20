@@ -78,7 +78,7 @@ I reviewed the branch diff, untracked files and [spec 0004](../specs/0004-design
 | Choice states | Both locked radios matched `:disabled`. Clicking “Editable” left “Static” selected. Both invalid choice controls referenced their hint and error text. |
 | Dialog submission | A submit listener recorded zero submissions across all three close paths at each width. |
 | Gallery title | Chromium reported “Design system \| SwitchQR” at all three widths. |
-| Stale evidence | [Scope](../scope/foundation.md#4-design-system--in-progress) links the [verification record](../specs/0004-design-system/verify.md#local-evidence-after-review-repairs). The suite defines 14 cases, including the expanded dialog check. |
+| Stale evidence | [Scope](../scope/foundation.md#design-system) links the [verification record](../specs/0004-design-system/verify.md#local-evidence-after-review-repairs). The suite defines 14 cases, including the expanded dialog check. |
 
 The verification record reports 22 export checks including the 14 design system cases, 23 PostgreSQL checks and 27 packaged checks. I did not rebuild or rerun those suites. Workspace rendering and encoded QR behavior remain [pending for later features](../specs/0004-design-system/verify.md#remaining-evidence).
 
@@ -115,7 +115,7 @@ The current working tree resolves all six findings from the [initial review](#in
 | Major, choice states | [RadioGroup](../../apps/web/components/ui/radio-group.tsx#L37) disables its fieldset. Clicking the disabled Editable label left Static checked. Both invalid choice controls referenced the hint and error. The [choice test](../../tests/design-system/design-system.test.mjs#L325) also checks disabled focus and hover behavior. |
 | Minor, unintended dialog submissions | All three [dialog buttons](../../apps/web/components/ui/dialog.tsx#L81) use `type="button"`. Opening, cancelling and confirming produced zero form submissions. |
 | Minor, gallery title | [Route metadata](../../apps/web/app/design-system/layout.tsx#L4) produced “Design system \| SwitchQR” in Edge. The [browser check](../../tests/design-system/design-system.test.mjs#L238) asserts it. |
-| Minor, stale evidence | [Scope](../scope/foundation.md#4-design-system--in-progress) links the [verification record](../specs/0004-design-system/verify.md#local-evidence-after-review-repairs), which distinguishes the original 10 checks from the 14 after repairs. |
+| Minor, stale evidence | [Scope](../scope/foundation.md#design-system) links the [verification record](../specs/0004-design-system/verify.md#local-evidence-after-review-repairs), which distinguishes the original 10 checks from the 14 after repairs. |
 
 ### Strengths
 
@@ -140,7 +140,7 @@ The following findings describe the earlier working tree before repairs.
 
 ## Summary
 
-[Feature 4](../scope/foundation.md#4-design-system--in-progress) adds shared controls, a generator shell and a component gallery under [spec 0004](../specs/0004-design-system.md#requirements). The preview clearly explains why download is disabled. Pressing Enter can still send the entire Static destination to the server. The new heading markup also breaks the packaged checks, and some field states lack regression coverage.
+[Feature 4](../scope/foundation.md#design-system) adds shared controls, a generator shell and a component gallery under [spec 0004](../specs/0004-design-system.md#requirements). The preview clearly explains why download is disabled. Pressing Enter can still send the entire Static destination to the server. The new heading markup also breaks the packaged checks, and some field states lack regression coverage.
 
 ## Blockers
 
@@ -190,7 +190,7 @@ The following findings describe the earlier working tree before repairs.
 
 ### 🟡 The verification record covers an earlier test count, `docs/specs/0004-design-system/verify.md:9`
 
-**Problem.** The record reports 10 passing checks. The current suite defines 11 cases, including six width and theme combinations and the keyboard changes test at `tests/design-system/design-system.test.mjs:302`. The [scope entry](../scope/foundation.md#4-design-system--in-progress) also omits the checklist link.
+**Problem.** The record reports 10 passing checks. The current suite defines 11 cases, including six width and theme combinations and the keyboard changes test at `tests/design-system/design-system.test.mjs:302`. The [scope entry](../scope/foundation.md#design-system) also omits the checklist link.
 
 **Why it matters.** The existing record cannot establish a pass for the current suite.
 

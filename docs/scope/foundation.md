@@ -84,6 +84,8 @@ Feature 3 proves the storage rules with real test databases. Feature 5 connects 
 - [x] Document it: `/document data model` · [Changelog](../../CHANGELOG.md) · [Operating instructions](../../README.md#data-storage)
 - [x] Reconcile scope and evidence: `/sync`
 
+<a id="design-system"></a>
+
 ### 4. Design system · done
 
 Use English and aim for WCAG 2.2 AA. Put the real QR preview and the next action first. Keep the visual direction in §5. (basis: Your accessibility choice, brief §5 and WCAG 2.2. The target is distinct from a completed audit)
