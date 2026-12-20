@@ -8,6 +8,7 @@ export type Profile = Identity & { id: string; createdAt: number };
 export type Options = {
   publicOrigin: string;
   limits?: Limits;
+  /** Local and test clock. Hosted entitlement decisions use PostgreSQL time. */
   now?: () => number;
   /** A synchronous check of an already authorized immutable object reference. */
   authorizeLogo?: (owner: string, key: string) => boolean;

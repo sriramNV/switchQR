@@ -8,4 +8,6 @@ Run `pnpm --filter '@switchqr/api...' run build` to compile the API and its depe
 
 Keep the `.ts` imports within `src/config/` so the root configuration tests can run directly against the source with Node. The API compiler rewrites those imports to `.js` in the emitted files.
 
+Run `pnpm run db:generate` from the root to generate PostgreSQL migration changes from `src/db/schema.ts`. Keep the ordered SQL and migration metadata together. Run `pnpm run db:migrate:demo` for SQLite and `pnpm run db:migrate:hosted` as a separate hosted release step. See the [storage and recovery instructions](../../README.md#data-storage). Keep migration credentials separate from the runtime login. Run `pnpm run test:postgres` for the disposable PostgreSQL tests.
+
 _Drafted by /sync from the introducing change, worth a quick human pass._

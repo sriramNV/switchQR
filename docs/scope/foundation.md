@@ -58,7 +58,7 @@ Capture conventions from the runnable project so every change can be checked the
 
 Hosted services still require [beta verification](delivery.md). The packaged checks exercised both images locally.
 
-### 3. Data model · in progress
+### 3. Data model · done
 
 <a id="data-model"></a>
 
@@ -78,11 +78,11 @@ Feature 3 proves the storage rules with real test databases. Feature 5 connects 
   - [x] Protect private records and preserve the committed destination, change history and daily totals through failures (AC-3, AC-4, AC-5).
   - [x] Enforce quotas and saved editing choices without interrupting active links (AC-6, AC-7).
   - [x] Compare both storage contracts and prove migration recovery on a local copy (AC-8).
-- [x] Verify it: `/check verify data model` · [All eight criteria passed locally on 592628c](../specs/0003-data-model/verify.md#verification-rerun-on-20-december-2026)
-- [x] Test it: `/test data model` · [43 local regression tests passed](../specs/0003-data-model/verify.md#automated-regression-tests-on-20-december-2026) · [Test suite](../../tests/data-model/)
-- [ ] Review it (fresh model): `/check review data model`
-- [ ] Document it: `/document data model`
-- [ ] Reconcile scope and evidence: `/sync`
+- [x] Verify it: `/check verify data model` · [All eight criteria passed locally on 78dffca](../specs/0003-data-model/verify.md#verification-after-review-fixes-on-20-december-2026)
+- [x] Test it: `/test data model` · [47 local regression tests passed after the final fixes](../reviews/2026-12-20-feat-data-model.md#final-review-of-hosted-expiry-and-cursor-bounds-on-20-december-2026) · [Test suite](../../tests/data-model/)
+- [x] Review it (fresh model): `/check review data model` · [Changes requested on c6a22f5](../reviews/2026-12-20-feat-data-model.md) · [Changes requested on 78dffca](../reviews/2026-12-20-feat-data-model.md#follow-up-review-of-78dffca-on-20-december-2026) · [Changes requested on working tree fixes](../reviews/2026-12-20-feat-data-model.md#review-of-the-working-tree-clock-and-cursor-fixes-on-20-december-2026) · [Final approval](../reviews/2026-12-20-feat-data-model.md#final-review-of-hosted-expiry-and-cursor-bounds-on-20-december-2026)
+- [x] Document it: `/document data model` · [Changelog](../../CHANGELOG.md) · [Operating instructions](../../README.md#data-storage)
+- [x] Reconcile scope and evidence: `/sync`
 
 ### 4. Design system · planned · needs a decision
 

@@ -28,3 +28,13 @@ node apps/api/dist/demo/main.demo.js
 | `BILLING_ENABLED` | Defaults to false. The foundation rejects other values. |
 
 See the [foundation verification steps](docs/specs/0001-stack-and-architecture/verify.md) for commands and current evidence.
+
+## Data storage
+
+The demo stores SQLite data at `/app/data/switchqr.sqlite` in the Compose volume. Static codes stay on the device. The storage layer preserves issued addresses, change history, editing choices and daily UTC totals. The workspace and browser journeys are separate features.
+
+From the repository root, run `pnpm run db:migrate:demo` to apply local migrations. Pass a local file path as an additional argument to use a different database. Run `pnpm run test` for the SQLite and domain checks. Run `pnpm run test:postgres` for the PostgreSQL checks using disposable Docker containers.
+
+Hosted migrations require an explicitly configured private `DATABASE_URL` with migration privileges. Run `pnpm run db:migrate:hosted` as a separate release step. Hosted startup does not apply migrations. Grant the `switchqr_runtime` group to the application login separately and keep migration credentials out of the application. Configured Supabase verification remains pending.
+
+Before upgrading populated storage, take a consistent backup and restore it into an isolated copy. Compare code addresses, owners, designs, restrictions, selections and daily totals. Preserve the public origin and logo objects. If a migration fails, check the recorded version and checksum before retrying. Roll back to a compatible build while retaining the database. If a restore is necessary, stop writes and reconcile every issuance and change since the backup before reopening. Keep issuance blocked while any slug is unaccounted for. [Storage decision and recovery](docs/specs/0003-data-model.md#migration-and-recovery)

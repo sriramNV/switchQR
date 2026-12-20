@@ -38,7 +38,7 @@ The dates are targets. Reserve time for GA checks throughout the week. If time r
 
 ## At a glance
 
-**Feature 3 · in progress.** The [data model](foundation.md#data-model) implements [spec 0003](../specs/0003-data-model.md). [All eight criteria passed locally](../specs/0003-data-model/verify.md#verification-rerun-on-20-december-2026) on SQLite and PostgreSQL. [All 43 regression tests passed](../specs/0003-data-model/verify.md#automated-regression-tests-on-20-december-2026). Independent review and configured hosted checks remain open.
+**Feature 3 · done.** The [data model](foundation.md#data-model) implements [spec 0003](../specs/0003-data-model.md). [All eight criteria passed locally](../specs/0003-data-model/verify.md#verification-after-review-fixes-on-20-december-2026) on SQLite and PostgreSQL. [Final review approved the fixes](../reviews/2026-12-20-feat-data-model.md#final-review-of-hosted-expiry-and-cursor-bounds-on-20-december-2026) after 47 local data model tests passed. Configured hosted checks remain open.
 
 **Feature 2 · done.** The [phase checklist](foundation.md#feature-2-phase-checklist) covers the completed `/audit`, development, verification, tests, repairs, review, documentation and sync. The team skipped `/architect` and accepted [spec 0002](../specs/0002-coding-standards-and-tooling.md) retrospectively. [All 44 CI tests passed](../specs/coding-standards-and-tooling/verify.md#github-actions) on `main`. Hosted beta verification remains pending.
 
@@ -46,7 +46,7 @@ The dates are targets. Reserve time for GA checks throughout the week. If time r
 |---|---|---|---|
 | 1 | Stack and architecture | Foundation | done |
 | 2 | [Coding standards and tooling](foundation.md#coding-standards-and-tooling) | Foundation | done |
-| 3 | [Data model](foundation.md#data-model) | Foundation | in progress |
+| 3 | [Data model](foundation.md#data-model) | Foundation | done |
 | 4 | Design system | Foundation | planned |
 | 5 | Persistent demo workspace | Skeleton | planned |
 | 6 | Static website QR | First release | planned |

@@ -89,7 +89,12 @@ export async function account(
   requireValue(id, 'UNAUTHENTICATED');
   uuid(id);
   if (write) await db.query('SELECT id FROM accounts WHERE id=?' + db.lock, id);
-  const now = options.now();
+  let now: number;
+  if (db.clock) {
+    const [clock] = await db.query<{ now_ms: string }>(db.clock);
+    requireValue(clock && Number.isSafeInteger(Number(clock.now_ms)), 'STORAGE_UNAVAILABLE');
+    now = Number(clock.now_ms);
+  } else now = options.now();
   const [row] = await db.query<AccountRow>(
     `SELECT auth_user_id,selection_state,selection_limit,plan,status,paid_through,cancel_at_end,version
  FROM accounts a LEFT JOIN subscriptions s ON s.account_id=a.id WHERE a.id=?`,

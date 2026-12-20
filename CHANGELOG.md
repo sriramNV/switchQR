@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+**Data model validation.** All 24 domain and SQLite tests and 23 local PostgreSQL tests passed after the final fixes. Independent review approved the storage changes. Configured Supabase verification remains pending. [Spec 0003](docs/specs/0003-data-model.md) · [Review](docs/reviews/2026-12-20-feat-data-model.md#final-review-of-hosted-expiry-and-cursor-bounds-on-20-december-2026)
+
+**Data model rollback.** Keep the database and issued addresses intact. Roll back only to a build compatible with the applied migration history. If restoration is necessary, stop writes and reconcile all changes since the backup before reopening. [Recovery instructions](README.md#data-storage)
+
 **Validation.** A clean local Docker build passed all four foundation criteria on Node `24.24.0` and pnpm `10.32.1`. The local build and 41 regression tests passed, including Docker and Edge checks for routing, keyboard navigation, volume retention, and clean shutdown. The export checks confirmed that the browser build excludes a synthetic private setting. The test worker skipped fixtures that write to Git. The coordinator then ran all 20 workflow and runtime tests, including those fixtures, and all passed. Hosted image startup was checked locally. Hosted integration remains pending. [Verification steps](docs/specs/0001-stack-and-architecture/verify.md) · [Independent review](docs/reviews/2026-12-17-feat-workflow-automation-923ed077-2.md)
 
 **Rollback.** You can stop the demo with `docker compose stop app` from the same Compose project and keep its named volume. To roll back the source, use the prior revision `923ed07`, which predates the application scaffold. This milestone has no database migration to reverse.
@@ -15,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 **Coding standards and tooling rollback.** You can use a clean checkout of `11b1a7c` and reinstall its locked dependencies with `pnpm install --frozen-lockfile`. To restart the prior demo, you can run `docker compose up --build` from that checkout with the existing Compose project name so it reuses the named volume. You can verify the rollback by opening the homepage and checking that `/health` returns HTTP 200 with `{"status":"ok"}`. This milestone has no database migration to reverse.
 
 ### Added
+
+- Storage contracts preserve editable code identities, destination history, plan rights and daily UTC scan totals across restarts. SQLite supports the local demo and PostgreSQL supports the hosted storage adapter. [Data model scope](docs/scope/foundation.md#data-model)
 
 - `pnpm dev` builds the workspace and serves the exported homepage and `/health` together at `127.0.0.1:3000` by default. You can restart it to pick up edits. [Coding standards and tooling scope](docs/scope/foundation.md#coding-standards-and-tooling)
 - `pnpm run build:web` exports the site to `apps/web/out`, and `pnpm run build:api` compiles both the demo and hosted entry points. Each command builds the shared package it needs.

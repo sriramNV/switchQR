@@ -1,7 +1,7 @@
 # 0003. Data model
 
 **Date**: 2026-12-19
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

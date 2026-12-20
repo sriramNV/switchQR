@@ -7,6 +7,7 @@ import { after, before, describe, test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { openHosted, postgresDatabase } from '../../apps/api/dist/hosted/db/hosted.js';
+import { Store } from '../../apps/api/dist/hosted/db/infrastructure/store.js';
 import { contract, migrationFailures, temporaryDirectory } from './contract.mjs';
 import { active, draft, identity, origin } from './fixtures.mjs';
 
@@ -119,14 +120,50 @@ describe('Local PostgreSQL', () => {
     sql('CREATE DATABASE ' + name + ' TEMPLATE baseline');
     return name;
   }
+
+  // Only the shared contract fixture substitutes a synthetic entitlement clock.
+  function simulatedDatabase(url) {
+    const db = postgresDatabase(url);
+    return {
+      transaction: (write, work) =>
+        db.transaction(write, session => work({ ...session, clock: undefined })),
+      close: () => db.close(),
+    };
+  }
+
+  test('AC-6 hosted entitlement uses the database clock despite application clock skew', async t => {
+    const name = clone();
+    const realNow = Date.now;
+    Date.now = () => realNow() + 86400000;
+    const store = openHosted({ publicOrigin: origin }, url(name, 'app'));
+    const explicit = openHosted({ publicOrigin: origin, now: Date.now }, url(name, 'app'));
+    const admin = postgresDatabase(url(name));
+    t.after(async () => {
+      await store.close();
+      await explicit.close();
+      await admin.close();
+      Date.now = realNow;
+    });
+    const { id } = await store.openAccount(identity());
+    const code = await store.createCode(id, draft());
+    await admin.transaction(true, tx =>
+      tx.query(
+        "UPDATE subscriptions SET plan='pro',status='active',paid_through=clock_timestamp()+interval '1 hour' WHERE account_id=?",
+        id,
+      ),
+    );
+    assert.equal((await store.getOwned(id, code.id)).plan, 'pro');
+    assert.equal((await explicit.getOwned(id, code.id)).plan, 'pro');
+    await explicit.saveCode(id, code.id, 1, { command: 'pause' });
+  });
   contract(() => {
     const name = clone();
     const login = url(name, 'app');
     return {
       postgres: true,
       admin: () => postgresDatabase(url(name)),
-      database: () => postgresDatabase(url(name, 'simulator')),
-      open: options => openHosted(options, login),
+      database: () => simulatedDatabase(url(name, 'simulator')),
+      open: options => new Store(simulatedDatabase(login), options),
     };
   });
 

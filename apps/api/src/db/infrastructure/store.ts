@@ -29,6 +29,9 @@ import { milliseconds, type Database, type Session } from './database.js';
 class Collision extends Error {}
 const editable = ['name', 'destination', 'foreground', 'logoKey', 'folderId'];
 const slugPattern = /^[a-f0-9]{32}$/;
+// Both adapters accept UTC cursor dates within four digit years.
+const firstCursorTime = Date.parse('0001-01-01T00:00:00.000Z');
+const lastCursorTime = Date.parse('9999-12-31T23:59:59.999Z');
 export class Store implements Storage {
   protected readonly options;
   private readonly db: Database;
@@ -135,7 +138,11 @@ export class Store implements Storage {
     return this.withAccount('listOwned', owner, false, async (db, a) => {
       if (cursor) {
         uuid(cursor.id);
-        requireValue(Number.isSafeInteger(cursor.updatedAt));
+        requireValue(
+          Number.isSafeInteger(cursor.updatedAt) &&
+            cursor.updatedAt >= firstCursorTime &&
+            cursor.updatedAt <= lastCursorTime,
+        );
       }
       const rows = await db.query<CodeRow & Aggregate>(
         summary +

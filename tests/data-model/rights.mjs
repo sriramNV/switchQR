@@ -58,6 +58,21 @@ export function rightsTests(scenario) {
       await store.saveCode(owner, first.id, 1, { name: 'Newest' });
       await store.incrementDay(first.id, clock.now);
       const page = await store.listOwned(owner);
+      await assert.rejects(
+        store.listOwned(owner, { id: first.id, updatedAt: Number.MAX_SAFE_INTEGER }),
+        {
+          code: 'INVALID_INPUT',
+        },
+      );
+      await assert.rejects(store.listOwned(owner, { id: first.id, updatedAt: -8640000000000000 }), {
+        code: 'INVALID_INPUT',
+      });
+      for (const updatedAt of [
+        Date.parse('0001-01-01T00:00:00.000Z'),
+        Date.parse('9999-12-31T23:59:59.999Z'),
+      ]) {
+        await store.listOwned(owner, { id: first.id, updatedAt });
+      }
       assert.equal(page.codes.length, 25);
       assert.ok(page.next);
       const end = await store.listOwned(owner, page.next);

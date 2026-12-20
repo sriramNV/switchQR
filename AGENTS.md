@@ -8,7 +8,7 @@ Within the requested phase, apply the defaults in the policy instead of repeatin
 ## Stack
 The [architecture decision](docs/specs/0001-stack-and-architecture.md#proposed-stack) defines the stack. The scaffold pins Node.js `24.24.0`, pnpm `10.32.1` and strict TypeScript `5.9.3`. Next.js `16.2.6` App Router and React `19.2.6` build the static site. NestJS `11.1.16` with Express `5.2.1` and `@nestjs/serve-static` `5.0.4` serves it from one Node process. Docker and Compose package the demo. Playwright `1.58.2` drives browser checks.
 
-The [brief](docs/SwitchQR-build-brief.md) §6 defines the intended stack. SQLite, Drizzle, Supabase, Render, Tailwind CSS, shadcn/ui, `qr-code-styling`, Recharts, Vitest and the Razorpay adapter are planned for later work. Confirm installed versions against workspace manifests.
+The [brief](docs/SwitchQR-build-brief.md) §6 defines the intended stack. The API now uses Node SQLite, Drizzle ORM `0.45.4` and postgres `3.4.11` for storage. Supabase integration, Render, Tailwind CSS, shadcn/ui, `qr-code-styling`, Recharts, Vitest and the Razorpay adapter remain planned. Confirm installed versions against workspace manifests.
 
 ## Build approach
 Skateboard (prove the smallest usable website QR journey first, then expand it).

@@ -2,6 +2,34 @@
 
 [Feature 3](../../scope/foundation.md#data-model) · [Spec 0003](../0003-data-model.md#requirements) · [Storage interface](../../../apps/api/src/db/application/contracts.ts)
 
+## Verification after review fixes on 20 December 2026
+
+**PASS for local storage.** All 20 local steps across AC-1 through AC-8 passed on `feat/data-model` at `78dffcafdbd57447b258dcb5fca9fe588e0c0e2d`. All twelve operations, eight application tables and both migration histories ran. The three cases from the [review of c6a22f5](../../reviews/2026-12-20-feat-data-model.md) passed. Independent review of the fixes remains open.
+
+Windows ran Node.js `24.24.0`, pnpm `10.32.1`, SQLite `3.54.1` and local PostgreSQL `17.12` in disposable Docker containers. The probes simulated identity, application time, logo authorization and paid events. PostgreSQL used separate logins for migrations, application access and plan simulation. **Configured Supabase remains pending** until an authorized test project is available. Browser and HTTP journeys belong to later features.
+
+### Commands and observations
+
+| Root command | Result |
+|---|---|
+| `pnpm install --frozen-lockfile`, `pnpm run build:api`, `pnpm run db:generate` | All exited 0 using the pinned local pnpm. The install needed normal store access after a sandbox link error. pnpm skipped esbuild install scripts. Both API targets compiled. Drizzle found eight tables and no schema changes. |
+| `pnpm run db:migrate:demo .switchqr/verify-0003-78dffca/demo.sqlite` twice | Both exited 0. After each run, `SELECT version FROM schema_migrations` returned only `0001` and `SELECT count(*) FROM accounts` returned 0. The adapter reported 1 for both foreign keys and recursive triggers. |
+| `node .switchqr/verify-0003-78dffca/cluster.mjs` ran `pnpm run db:migrate:hosted` twice against loopback | Both commands exited 0. Each query of `switchqr_migrations.schema_migrations` returned `0000`, `0001`, `0002` with zero accounts. Two further empty databases initialized concurrently on that cluster and reran with the same ledger. The container was removed. |
+| `node .switchqr/verify-0003-78dffca/<probe>.mjs <engine>` | Local scratch probes `identity`, `rights`, `boundary`, `debug-contract` and `recovery` exited 0 for `sqlite` and `pg`. The cluster ran the PostgreSQL probes and `principal`. The first SQLite interruption used a gap in migration numbers and stopped before SQL execution. The corrected `restore.mjs sqlite` probe used `0002` and confirmed rollback after the first statement. |
+
+| Criterion | Observed on both engines unless specified |
+|---|---|
+| AC-1 | SQLite pragmas and PostgreSQL catalogs showed eight empty tables, nine restrictive foreign keys and indexes `owner_page`, `membership`, `review_queue` and `account_activity`. Reopening preserved the profile, active Free subscription, owner, name, ID, slug, address, creation time, target and version 1 design with foreground `#14231F` and no logo. |
+| AC-2 | One collision succeeded on attempt two. Three gave `STORAGE_UNAVAILABLE`. Eight attempts to remove, replace or alter identity failed. Replay after edit, quota and restart returned the original address with one creation row. Changed input conflicted. Upgrade allowed the refused draft. |
+| AC-3 | Concurrent reports shared one pending receipt without changing delivery. Reusing its ID with a different issued or unissued slug gave `CONFLICT`. A fresh unknown slug and malformed input gave `INVALID_INPUT`. Foreign reads and edits failed, invalid references consumed no quota, and folder retries and normalized duplicates behaved as specified. Four ordered pages returned 100 distinct owned codes with correct totals and permissions. Static input failed. Schema and diagnostics showed no visitor data, drafts or private destination leaks. |
+| AC-4 | The original slug resolved to B at version 2 with the design and first scan intact. History recorded creation and change with the expected owner and time. Stale, unchanged and six invalid edits preserved B and both entries after reopening. An interrupted history insert returned `STORAGE_UNAVAILABLE` and rolled back. |
+| AC-5 | A and B across restart added two scans. Four lookups added none. Concurrent and delayed writes produced daily totals of 11 and 12, lifetime 23 and latest time 18 ms after UTC midnight. Gaps were zero. Both 7 and 90 day limits held. `COUNT_FAILED` preserved the active target. Lookup failure returned `STORAGE_UNAVAILABLE` without a target. |
+| AC-6 | Races at limits 3 and 100 gave one winner and one `QUOTA_REACHED`. Identical requests shared one issuance. A save 1 ms before expiry succeeded, a waiting writer received `EDIT_DENIED` at expiry and one transition cleared cancellation. Missing subscriptions blocked writes while forwarding continued. PostgreSQL initialized Free, denied paid inserts, activation, extension and provider changes with `42501`, and refused early expiry with `P0001`. |
+| AC-7 | Five links resolved with zero editable while pending. Invalid selections wrote no slots or events. One competing set won. Retry and restart preserved three sorted slots and three access records. Three edits succeeded and two failed. Downloads and designs survived. Resume rejected replacement data and respected restrictions. Release preserved pause. Upgrade restored editing and folders. A prior term selection conflicted. |
+| AC-8 | Both engines rejected eight invalid writes, interrupted migrations, changed checksums and unknown version `9999`. No partial table or ledger advance remained. Original histories ran again. The restored SQLite copy matched every field in eight tables, including 239 codes, three restrictions, nine slots and 26 scans. `PRAGMA foreign_key_check` returned no rows. PostgreSQL denied ledger access, schema creation, deletion and truncation. The hosted build exposed no simulator. |
+
+**Separate automated evidence.** `pnpm run test` passed 33 checks including 24 data model tests. `pnpm run test:postgres` passed 22. The [PostgreSQL suite](../../../tests/data-model/postgres.test.mjs) also confirmed concurrent first setup, rejection of an incompatible role without a ledger and preservation of an issued address across [migration 0002](../../../supabase/migrations/0002_subscription_access.sql) and a rerun. Both suites exited 0 with no failures or skips.
+
 ## Debug checks after review on 20 December 2026
 
 The [review](../../reviews/2026-12-20-feat-data-model.md) covered `c6a22f5` on `feat/data-model`. With the new assertions against that build, `node --test --test-name-pattern="reports return|second empty|initialize Free" tests/data-model/sqlite.test.mjs tests/data-model/postgres.test.mjs` failed four times. The table grant let the application activate Pro. Creating the same cluster role in a second database aborted setup. Both stores rejected an unissued slug before comparing the saved receipt and returned `INVALID_INPUT`.

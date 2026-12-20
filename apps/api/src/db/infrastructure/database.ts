@@ -6,6 +6,8 @@ export interface Session {
     ...parameters: Parameter[]
   ): Promise<T[]>;
   lock: string;
+  /** Database wall clock in epoch milliseconds, when available. */
+  clock?: string;
   /** One account ID, after the caller locked the account and detected elapsed Pro. */
   expireSubscription: string;
 }
