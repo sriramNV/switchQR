@@ -15,6 +15,13 @@
       "when": 1797698258069,
       "tag": "0001_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797748521660,
+      "tag": "0002_subscription_access",
+      "breakpoints": true
     }
   ]
 }

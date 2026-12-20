@@ -63,16 +63,8 @@ export async function assignSlot(
     code.id,
   );
 }
-export async function changePlan(db: Session, a: Account, term: Term, free: number) {
+export async function recordPlanChange(db: Session, a: Account, term: Term, free: number) {
   const choice = selection(term.plan === 'pro' && term.status === 'active', a.state.usage, free);
-  await db.query(
-    'UPDATE subscriptions SET plan=?,status=?,paid_through=?,cancel_at_end=?,version=version+1 WHERE account_id=?',
-    term.plan,
-    term.status,
-    term.paidThrough === null ? null : new Date(term.paidThrough),
-    term.cancelAtEnd,
-    a.id,
-  );
   await db.query(
     'UPDATE accounts SET selection_state=?,selection_limit=? WHERE id=?',
     choice.state,
@@ -132,6 +124,9 @@ export async function account(
     },
   );
   const a = { id, subject: row.auth_user_id, now, state, term, valid };
-  if (write && valid && elapsed) await changePlan(db, a, term, options.limits.free);
+  if (write && valid && elapsed) {
+    await db.query(db.expireSubscription, id);
+    await recordPlanChange(db, a, term, options.limits.free);
+  }
   return a;
 }

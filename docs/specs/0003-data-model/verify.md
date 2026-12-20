@@ -2,6 +2,20 @@
 
 [Feature 3](../../scope/foundation.md#data-model) · [Spec 0003](../0003-data-model.md#requirements) · [Storage interface](../../../apps/api/src/db/application/contracts.ts)
 
+## Debug checks after review on 20 December 2026
+
+The [review](../../reviews/2026-12-20-feat-data-model.md) covered `c6a22f5` on `feat/data-model`. With the new assertions against that build, `node --test --test-name-pattern="reports return|second empty|initialize Free" tests/data-model/sqlite.test.mjs tests/data-model/postgres.test.mjs` failed four times. The table grant let the application activate Pro. Creating the same cluster role in a second database aborted setup. Both stores rejected an unissued slug before comparing the saved receipt and returned `INVALID_INPUT`.
+
+| Affected checks | Evidence from the fix based on `c6a22f5` |
+| --- | --- |
+| AC-3 [report retries](../../../tests/data-model/identity.mjs) | Concurrent identical reports left one pending receipt. Reusing the ID with a different issued or unissued slug returned `CONFLICT`. An unknown slug on a new receipt and a malformed slug still returned `INVALID_INPUT`. |
+| AC-1, AC-6 and AC-7 [subscription rights](../../../tests/data-model/rights.mjs) | The application initialized Free and expired elapsed Pro under the account lock. PostgreSQL refused early expiry and direct paid inserts, activation, extension and provider changes. A separate test login simulated paid events. Selection and restart checks passed. |
+| AC-8 [PostgreSQL setup and recovery](../../../tests/data-model/postgres.test.mjs) | Two independent databases initialized concurrently and both reran. An incompatible role aborted setup without leaving a ledger. A populated baseline retained its original link through migration `0002` and a rerun. The original migration files and checksums are unchanged. |
+
+Windows, Node.js `24.24.0`, pnpm `10.32.1`, SQLite `3.54.1` and disposable Docker PostgreSQL `17.12`. After the fix, `pnpm run test` passed 33 tests and `pnpm run test:postgres` passed 22. The first permission assertion compared the full driver error to a partial object. Checking the SQLSTATE instead confirmed permission denial (`42501`). Both final suites had zero failures or skips. `pnpm run lint`, `pnpm run format:check`, `pnpm run typecheck` and `pnpm run db:generate` passed. Drizzle found no further schema changes.
+
+Repeat the affected checks above and independent review on the fixed revision. The hosted API and [migration 0002](../../../supabase/migrations/0002_subscription_access.sql) must be used together for expiry. PostgreSQL checks its own clock before accepting expiry. Identities, plan events and application time were simulated. Configured Supabase remains pending. Browser and packaged application checks were outside this debug run.
+
 ## Automated regression tests on 20 December 2026
 
 **PASS for local storage.** The [regression suite](../../../tests/data-model/) exercised AC-1 through AC-8 on `feat/data-model` against application revision `fd3c0b668db9b555e5509cf7b2df7e6b649358b7`. All 43 data model tests passed on Windows with Node.js `24.24.0` and pnpm `10.32.1`. No application or migration files changed.

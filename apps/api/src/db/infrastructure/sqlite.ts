@@ -53,6 +53,8 @@ export function openSQLite(file: string): Database {
   const key = file === ':memory:' ? file : realpathSync(file);
   const session: Session = {
     lock: '',
+    expireSubscription:
+      "UPDATE subscriptions SET status='expired',cancel_at_end=0,version=version+1 WHERE account_id=?",
     async query<T extends object>(sql: string, ...args: Parameter[]) {
       return db
         .prepare(sql)

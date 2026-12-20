@@ -6,6 +6,8 @@ export interface Session {
     ...parameters: Parameter[]
   ): Promise<T[]>;
   lock: string;
+  /** One account ID, after the caller locked the account and detected elapsed Pro. */
+  expireSubscription: string;
 }
 export interface Database {
   transaction<T>(write: boolean, work: (session: Session) => Promise<T>): Promise<T>;

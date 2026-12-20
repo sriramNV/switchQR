@@ -262,13 +262,20 @@ export function identityTests(scenario) {
 
   scenario(
     'AC-3 reports return a receipt once and leave delivery alone',
-    async ({ store, account, query }) => {
-      const code = await store.createCode(await account(), draft());
+    async ({ store, peer, account, issue, query }) => {
+      const [code, other] = await issue(await account(), 2);
       const report = { id: randomUUID(), slug: code.slug, category: 'spam', description: 'Sample' };
-      for (let i = 0; i < 2; i++)
-        assert.deepEqual(await store.recordReport(report), { id: report.id });
-      await assert.rejects(store.recordReport({ ...report, category: 'other' }), {
-        code: 'CONFLICT',
+      const receipts = await Promise.all([store.recordReport(report), peer.recordReport(report)]);
+      assert.deepEqual(receipts, [{ id: report.id }, { id: report.id }]);
+      const missing = '0'.repeat(32);
+      for (const change of [{ category: 'other' }, { slug: other.slug }, { slug: missing }]) {
+        await assert.rejects(store.recordReport({ ...report, ...change }), { code: 'CONFLICT' });
+      }
+      await assert.rejects(store.recordReport({ ...report, id: randomUUID(), slug: missing }), {
+        code: 'INVALID_INPUT',
+      });
+      await assert.rejects(store.recordReport({ ...report, slug: 'bad' }), {
+        code: 'INVALID_INPUT',
       });
       assert.deepEqual(
         (await query('SELECT review_state FROM abuse_reports')).map(r => r.review_state),

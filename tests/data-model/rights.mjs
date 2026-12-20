@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { B, active, day, draft, midnight, pro } from './fixtures.mjs';
 
+// These terms must also have elapsed on PostgreSQL's independent clock.
+const past = Date.UTC(2020, 0, 1);
+
 async function winner(attempts, code) {
   const results = await Promise.allSettled(attempts);
   const successes = results.filter(r => r.status === 'fulfilled');
@@ -82,8 +85,9 @@ export function rightsTests(scenario) {
   scenario(
     'AC-6 a writer waiting through scheduled expiry uses the time after locking',
     async ({ account, issue, store, peer, sim, admin, clock, query, postgres }) => {
+      clock.now = past;
       const owner = await account();
-      const end = midnight + day;
+      const end = clock.now + day;
       await sim.applyPlan(owner, 1, { ...pro(end), cancelAtEnd: false });
       await sim.applyPlan(owner, 2, pro(end));
       const [code] = await issue(owner, 4);
@@ -152,6 +156,7 @@ export function rightsTests(scenario) {
   );
 
   scenario('AC-3 AC-7 exactly one valid selection survives a race and restart', async f => {
+    f.clock.now = past;
     const owner = await f.account(true);
     const folderId = randomUUID();
     const logoKey = owner + '/logo.png';
@@ -226,6 +231,7 @@ export function rightsTests(scenario) {
   scenario(
     'AC-7 a read only code resumes only at its saved destination and restrictions prevail',
     async ({ account, store, issue, clock }) => {
+      clock.now = past;
       const owner = await account(true);
       const codes = await issue(owner, 5);
       await store.saveCode(owner, codes[0].id, 1, { command: 'pause' });

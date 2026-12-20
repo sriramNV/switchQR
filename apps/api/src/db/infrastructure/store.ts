@@ -391,21 +391,24 @@ export class Store implements Storage {
           ['phishing', 'malware', 'spam', 'other'].includes(category),
       );
       const description = report.description === undefined ? null : text(report.description);
-      requireValue((await db.query('SELECT id FROM editable_codes WHERE slug=?', slug)).length);
+      // Only issued slugs can create a receipt. Compare the winning receipt even
+      // when the supplied slug was never issued or a concurrent insert won.
       await db.query(
-        'INSERT INTO abuse_reports(id,slug,category,description,submitted_at) VALUES (?,?,?,?,?) ON CONFLICT(id) DO NOTHING',
+        `INSERT INTO abuse_reports(id,slug,category,description,submitted_at)
+         SELECT ?,slug,?,?,? FROM editable_codes WHERE slug=? ON CONFLICT(id) DO NOTHING`,
         id,
-        slug,
         category,
         description,
         new Date(this.options.now()),
+        slug,
       );
       const [row] = await db.query<Report>(
         'SELECT slug,category,description FROM abuse_reports WHERE id=?',
         id,
       );
+      requireValue(row);
       requireValue(
-        row?.slug === slug && row.category === category && row.description === description,
+        row.slug === slug && row.category === category && row.description === description,
         'CONFLICT',
       );
       return { id };

@@ -1,6 +1,6 @@
 import type { DemoStorage, Options } from './application/contracts.js';
 import { fields, requireValue, validateTerm, type Term } from './domain/rules.js';
-import { account, changePlan } from './infrastructure/accounts.js';
+import { account, recordPlanChange } from './infrastructure/accounts.js';
 import { Store } from './infrastructure/store.js';
 import { openSQLite } from './infrastructure/sqlite.js';
 
@@ -23,7 +23,15 @@ export class DemoStore extends Store implements DemoStorage {
         a.state.plan === 'pro' || (term.plan === 'pro' && term.status === 'active'),
         'INVALID_INPUT',
       );
-      await changePlan(db, a, term, this.options.limits.free);
+      await db.query(
+        'UPDATE subscriptions SET plan=?,status=?,paid_through=?,cancel_at_end=?,version=version+1 WHERE account_id=?',
+        term.plan,
+        term.status,
+        term.paidThrough === null ? null : new Date(term.paidThrough),
+        term.cancelAtEnd,
+        a.id,
+      );
+      await recordPlanChange(db, a, term, this.options.limits.free);
       return (await account(db, owner, { ...this.options, now: () => a.now }, false)).state;
     });
   }

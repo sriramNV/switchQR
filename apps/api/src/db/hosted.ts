@@ -29,6 +29,7 @@ export function postgresDatabase(url: string): Database {
           await tx.execute(sql`SET LOCAL lock_timeout TO '3s'`);
           return work({
             lock: ' FOR UPDATE',
+            expireSubscription: 'SELECT switchqr.expire_subscription(?)',
             async query<T extends object>(source: string, ...parameters: Parameter[]) {
               const rows = await tx.execute(statement(source, parameters));
               return Array.from(rows) as T[];
