@@ -2,6 +2,26 @@
 
 [Feature 3](../../scope/foundation.md#data-model) · [Spec 0003](../0003-data-model.md#requirements) · [Storage interface](../../../apps/api/src/db/application/contracts.ts)
 
+## Automated regression tests on 20 December 2026
+
+**PASS for local storage.** The [regression suite](../../../tests/data-model/) exercised AC-1 through AC-8 on `feat/data-model` against application revision `fd3c0b668db9b555e5509cf7b2df7e6b649358b7`. All 43 data model tests passed on Windows with Node.js `24.24.0` and pnpm `10.32.1`. No application or migration files changed.
+
+| Root command | Local evidence |
+| --- | --- |
+| `pnpm install --frozen-lockfile`, `pnpm run build:api`, `pnpm run db:generate` | The install passed with normal store access. pnpm skipped esbuild install scripts. Both API targets compiled. Drizzle found eight tables and no schema changes. |
+| `pnpm run test` | 33 passed, including 5 [domain tests](../../../tests/data-model/rules.test.mjs), 19 [SQLite tests](../../../tests/data-model/sqlite.test.mjs) on SQLite 3.54.1 and 9 existing configuration and tooling tests. |
+| `pnpm run test:packaged` | The included `pnpm run test:postgres` passed all 19 [local PostgreSQL tests](../../../tests/data-model/postgres.test.mjs) in a disposable Docker container using `public.ecr.aws/supabase/postgres:17.12.0.006`. All 27 existing package checks also passed. |
+| `pnpm run lint`, `pnpm run format:check`, `pnpm run typecheck`, `pnpm run build` | All passed. |
+| `pnpm run test:export` | All 8 passed on rerun with normal local store access. The sandbox had blocked three pnpm store links and one launcher check had timed out on the first run. |
+
+The final local runs passed 87 tests in total with no failures or skips. This includes the 43 data model tests and 44 existing checks.
+
+Both engines ran 17 shared scenarios with independent databases. [Identity tests](../../../tests/data-model/identity.mjs) covered persistence, collisions, retries, isolation and privacy. [Edit and scan tests](../../../tests/data-model/scans.mjs) preserved the committed destination after a failed history insert, counted exactly two visits across restart and separated count failure from lookup failure. [Rights tests](../../../tests/data-model/rights.mjs) confirmed one winner for the final Free and Pro slots, expiry under lock and three persistent choices among five active links. Invalid drafts and foreign selections returned `INVALID_INPUT` without consuming a key or saving slots.
+
+Both engines rejected interrupted migrations, changed checksums and unknown versions. Restoring a closed SQLite backup reproduced all eight tables and passed the foreign key check. The PostgreSQL application login lacked ledger access, schema creation, deletion and truncation rights.
+
+**Simulated inputs.** Tests supplied identities, clock values, plan events and logo authorization. **Hosted checks remain pending.** No configured Supabase project was used. The storage suite calls internal interfaces. The original QR file, HTTP redirects and packaged downgrade journey belong to later features.
+
 ## Verification rerun on 20 December 2026
 
 **PASS for local storage** on `feat/data-model` at `592628c957399b3b7d3e7b205410bbfda97b1775`. All eight criteria and 20 local steps passed. The AC-3 and AC-7 failures recorded below at `1780f98` are resolved. No missing operations, tables or unapplied migrations were observed. The feature remains in progress.

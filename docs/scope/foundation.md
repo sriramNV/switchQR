@@ -79,7 +79,7 @@ Feature 3 proves the storage rules with real test databases. Feature 5 connects 
   - [x] Enforce quotas and saved editing choices without interrupting active links (AC-6, AC-7).
   - [x] Compare both storage contracts and prove migration recovery on a local copy (AC-8).
 - [x] Verify it: `/check verify data model` · [All eight criteria passed locally on 592628c](../specs/0003-data-model/verify.md#verification-rerun-on-20-december-2026)
-- [ ] Test it: `/test data model`
+- [x] Test it: `/test data model` · [43 local regression tests passed](../specs/0003-data-model/verify.md#automated-regression-tests-on-20-december-2026) · [Test suite](../../tests/data-model/)
 - [ ] Review it (fresh model): `/check review data model`
 - [ ] Document it: `/document data model`
 - [ ] Reconcile scope and evidence: `/sync`
