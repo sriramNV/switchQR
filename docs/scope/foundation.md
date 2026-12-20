@@ -78,7 +78,7 @@ Feature 3 proves the storage rules with real test databases. Feature 5 connects 
   - [x] Protect private records and preserve the committed destination, change history and daily totals through failures (AC-3, AC-4, AC-5).
   - [x] Enforce quotas and saved editing choices without interrupting active links (AC-6, AC-7).
   - [x] Compare both storage contracts and prove migration recovery on a local copy (AC-8).
-- [ ] Verify it: `/check verify data model`
+- [x] Verify it: `/check verify data model` · [All eight criteria passed locally on 592628c](../specs/0003-data-model/verify.md#verification-rerun-on-20-december-2026)
 - [ ] Test it: `/test data model`
 - [ ] Review it (fresh model): `/check review data model`
 - [ ] Document it: `/document data model`

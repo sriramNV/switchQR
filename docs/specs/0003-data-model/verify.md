@@ -2,7 +2,35 @@
 
 [Feature 3](../../scope/foundation.md#data-model) · [Spec 0003](../0003-data-model.md#requirements) · [Storage interface](../../../apps/api/src/db/application/contracts.ts)
 
-## Verification on 20 December 2026
+## Verification rerun on 20 December 2026
+
+**PASS for local storage** on `feat/data-model` at `592628c957399b3b7d3e7b205410bbfda97b1775`. All eight criteria and 20 local steps passed. The AC-3 and AC-7 failures recorded below at `1780f98` are resolved. No missing operations, tables or unapplied migrations were observed. The feature remains in progress.
+
+### Environment and commands for the rerun
+
+Windows, Node.js `24.24.0`, pnpm `10.32.1`, SQLite `3.54.1` and PostgreSQL `17.12` in an isolated local container. Both stores started empty. Identity, plan events, the clock and logo authorization were simulated. The probes exercised the compiled storage interfaces with real transactions. HTTP and browser checks belong to later features. Configured Supabase remains pending because this run used local databases only.
+
+| Command from the repository root | Result |
+|---|---|
+| `pnpm install --frozen-lockfile`, `pnpm run build:api`, `pnpm run db:generate` | All exited 0. pnpm ignored esbuild install scripts. Both targets compiled. Drizzle reported eight tables and no changes. |
+| `pnpm run db:migrate:demo .switchqr/verify-0003.sqlite` twice | Both exited 0. After each run, `SELECT version FROM schema_migrations` returned only `0001` and `SELECT count(*) FROM accounts` returned 0. Foreign keys and recursive triggers were enabled. |
+| `pnpm run db:migrate:hosted` twice with the temporary local migration login | Both exited 0. Each query of `switchqr_migrations.schema_migrations` returned `0000` and `0001`. Accounts stayed empty. The separate application login lacked ledger access, schema creation, code deletion and truncation privileges. The hosted adapter exposed no plan simulator. |
+| `node .switchqr/verify-0003-1780f98/<probe>.mjs <engine>` | Ran the existing local scratch probes `identity`, `rights`, `boundary`, `debug-contract` and `recovery` in that order for `sqlite` and `pg`. All ten exited 0. The directory name identifies the original probes. Both runs loaded the new build. |
+
+### Rerun observations
+
+| Criterion | Evidence from both engines unless specified |
+|---|---|
+| AC-1 | Eight empty tables, nine restrictive foreign keys and all four named indexes were present. Reopening preserved the verified profile, active Free subscription, owner, ID, address, name, creation time and target. Design version 1 retained `#14231F` and no logo. |
+| AC-2 | One collision succeeded on the second attempt. Three returned `STORAGE_UNAVAILABLE`. Eight identity mutations or replacement attempts failed. Replay after edit, reopen and full quota returned the original issuance and one creation row. Changed input conflicted. A refused key succeeded after upgrade. |
+| AC-3 | Missing and foreign folders, unauthorized logos and Free premium references returned `INVALID_INPUT` during creation. Usage stayed zero and the corrected confirmation succeeded. Foreign detail, edit and counts returned `NOT_FOUND`. No foreign rows appeared. Folder retries, normalized duplicates and report retries behaved as specified. One pending report left delivery unchanged. Static creation failed. No private markers appeared in diagnostics. Four pages returned 100 unique codes in order with correct totals despite 98 tied times. |
+| AC-4 | The same slug resolved to A then B. Versions 1 and 2 recorded creation and change with the correct actor and time. The design and first count survived. Stale, unchanged and six invalid inputs preserved B and its history. A forced history failure returned `STORAGE_UNAVAILABLE` and the committed pair survived reopen. |
+| AC-5 | Two increments across restart produced exactly two scans. Four additional lookups added none. Concurrent and delayed writes gave 11 and 12 on adjacent UTC days, lifetime 23 and latest time 18 ms after midnight. Gaps were zero. Both 7 and 90 day windows rejected earlier dates. A failed count preserved the active target. Failed lookup supplied no target. |
+| AC-6 | At both 3 and 100 codes, competing confirmations produced one success and one `QUOTA_REACHED`. Identical confirmations shared one issuance. A save 1 ms before expiry succeeded. A waiting writer released at expiry received `EDIT_DENIED`. One transition cleared cancellation. A missing subscription blocked creation and plan changes with `CONFLICT`, denied edits and left forwarding active. |
+| AC-7 | All five links resolved while zero were editable. Wrong counts, duplicates, missing and foreign IDs returned `INVALID_INPUT` with no slots or selection events. One competing set won. Three sorted slots and three access records survived retry and restart. Three edits succeeded and two were denied. Designs and downloads remained available. A paused code could be selected. Resume preserved the target, rejected replacements and respected restrictions. Upgrade restored editing and folders. The previous term's selection conflicted. |
+| AC-8 | Both stores rejected eight invalid writes. Interrupted migrations, changed checksums and injected version `9999` left no partial objects or new ledger entries. Both original histories ran successfully afterward. A closed SQLite backup matched every field across eight tables, including 239 codes, three restrictions, nine assigned slots and 26 scans. `PRAGMA foreign_key_check` returned no rows. |
+
+## Original verification on 20 December 2026
 
 **FAIL** on `feat/data-model` at `1780f988b8e41f7d7c275be08db5d71114a3d3e9`. Both local engines rejected the unauthorized operations below. The returned errors fall outside the [documented operation contracts](../0003-data-model.md#internal-api-and-transactions). No foreign records were returned, no refused key was consumed and no partial selection was saved. The checklist and scope gate remain open.
 
@@ -64,45 +92,45 @@ Run `pnpm install --frozen-lockfile` and `pnpm run build:api` from the root. Imp
 
 ## AC-1. Persistence
 
-- [ ] Run `pnpm run db:migrate:demo .switchqr/verify-0003.sqlite` on a new file. Check the eight empty application tables, foreign keys and migration ledger. Repeat without adding data.
-- [ ] Open two verified identities and save a named Website code. Close all connections, reopen and compare the profile, Free subscription, owner, creation time, ID, slug, destination and version 1 design. Expect the configured origin plus `/r/` and the slug, default foreground `#14231F` and no logo.
+- [x] Run `pnpm run db:migrate:demo .switchqr/verify-0003.sqlite` on a new file. Check the eight empty application tables, foreign keys and migration ledger. Repeat without adding data.
+- [x] Open two verified identities and save a named Website code. Close all connections, reopen and compare the profile, Free subscription, owner, creation time, ID, slug, destination and version 1 design. Expect the configured origin plus `/r/` and the slug, default foreground `#14231F` and no logo.
 
 ## AC-2. Permanent identity
 
-- [ ] Replay a confirmation after editing, reaching quota and reopening. Expect one address and one creation record. Change the original input and expect `CONFLICT`. Retry a refused draft after increasing capacity.
-- [ ] Override the slug generator in a local harness. Force one collision, then three. Expect a new address in the first case and `STORAGE_UNAVAILABLE` in the second. Check that the original mapping survives delete, replacement and identity update attempts.
+- [x] Replay a confirmation after editing, reaching quota and reopening. Expect one address and one creation record. Change the original input and expect `CONFLICT`. Retry a refused draft after increasing capacity.
+- [x] Override the slug generator in a local harness. Force one collision, then three. Expect a new address in the first case and `STORAGE_UNAVAILABLE` in the second. Check that the original mapping survives delete, replacement and identity update attempts.
 
 ## AC-3. Isolation and privacy
 
-- [ ] Attempt detail, list, save, count, selection, folder and logo access as another owner. Confirm no private rows cross accounts. Check that normalized folder names are unique per owner and that identical folder retries succeed.
-- [ ] Submit a report twice, then change its fields with the same UUID. Expect one pending report, a conflict and unchanged delivery. Check the schema and diagnostic callback for Static input, draft data, visitor information, private markers and full URLs.
-- [ ] Page through more than 25 owned rows with tied update times. Check ordering, distinct IDs, action flags, hostnames and grouped totals.
+- [x] Attempt detail, list, save, count, selection, folder and logo access as another owner. Confirm no private rows cross accounts. Check that normalized folder names are unique per owner and that identical folder retries succeed.
+- [x] Submit a report twice, then change its fields with the same UUID. Expect one pending report, a conflict and unchanged delivery. Check the schema and diagnostic callback for Static input, draft data, visitor information, private markers and full URLs.
+- [x] Page through more than 25 owned rows with tied update times. Check ordering, distinct IDs, action flags, hostnames and grouped totals.
 
 ## AC-4. Atomic edits
 
-- [ ] Save B over A. Confirm the same slug resolves to B, the version advances once and one history row records the owner, time and resulting version without a URL. Compare the design and old counts.
-- [ ] Try stale, unchanged, credentialed, malformed, control character and normalized redirect loop inputs. Force a history insert failure. Reopen and compare the committed destination, version and history after each attempt.
+- [x] Save B over A. Confirm the same slug resolves to B, the version advances once and one history row records the owner, time and resulting version without a URL. Compare the design and old counts.
+- [x] Try stale, unchanged, credentialed, malformed, control character and normalized redirect loop inputs. Force a history insert failure. Reopen and compare the committed destination, version and history after each attempt.
 
 ## AC-5. Count integrity
 
-- [ ] Resolve A, increment once, save B, reopen, resolve B and increment once. Expect exactly two additional requests. Resolve without incrementing for HEAD and non scan actions. HTTP behavior belongs to the redirect feature.
-- [ ] Race increments on both sides of UTC midnight and submit older times last. Compare daily counts, range sum, lifetime sum and latest instant. Check missing days, empty history and inclusive 7 and 90 day windows. Expect `RANGE_DENIED` beyond them.
-- [ ] Interrupt counting after resolution and expect `COUNT_FAILED` with the prior active result intact. Interrupt lookup separately and expect `STORAGE_UNAVAILABLE` without a target.
+- [x] Resolve A, increment once, save B, reopen, resolve B and increment once. Expect exactly two additional requests. Resolve without incrementing for HEAD and non scan actions. HTTP behavior belongs to the redirect feature.
+- [x] Race increments on both sides of UTC midnight and submit older times last. Compare daily counts, range sum, lifetime sum and latest instant. Check missing days, empty history and inclusive 7 and 90 day windows. Expect `RANGE_DENIED` beyond them.
+- [x] Interrupt counting after resolution and expect `COUNT_FAILED` with the prior active result intact. Interrupt lookup separately and expect `STORAGE_UNAVAILABLE` without a target.
 
 ## AC-6. Quotas
 
-- [ ] Confirm defaults of 3 and 100. From two connections race different confirmations for the last Free and Pro slots. Expect one success and one `QUOTA_REACHED`. Include paused and restricted codes. Repeat with one confirmation and expect one issuance.
-- [ ] Schedule cancellation and compare writes just before and at the paid boundary. Hold the account lock across expiry. Check that the waiting writer uses the later time, that expiry commits once and that missing entitlements block edits without affecting resolution.
+- [x] Confirm defaults of 3 and 100. From two connections race different confirmations for the last Free and Pro slots. Expect one success and one `QUOTA_REACHED`. Include paused and restricted codes. Repeat with one confirmation and expect one issuance.
+- [x] Schedule cancellation and compare writes just before and at the paid boundary. Hold the account lock across expiry. Check that the waiting writer uses the later time, that expiry commits once and that missing entitlements block edits without affecting resolution.
 
 ## AC-7. Downgrade
 
-- [ ] Expire Pro with five active codes. Confirm five resolutions and zero edits while pending. Reject wrong counts, duplicate IDs and foreign IDs. Race two valid sets and expect exactly one committed choice of three in sorted order.
-- [ ] Retry the winning set, reopen and compare slots and access history. Check retained logos and folders, download rights and independent pause and restriction flags. Reject a replacement destination during resume. Clearing a restriction must preserve a pause.
-- [ ] Upgrade, check editing and folder access, then expire again. Reject the first period's delayed selection using its stale subscription version.
+- [x] Expire Pro with five active codes. Confirm five resolutions and zero edits while pending. Reject wrong counts, duplicate IDs and foreign IDs. Race two valid sets and expect exactly one committed choice of three in sorted order.
+- [x] Retry the winning set, reopen and compare slots and access history. Check retained logos and folders, download rights and independent pause and restriction flags. Reject a replacement destination during resume. Clearing a restriction must preserve a pause.
+- [x] Upgrade, check editing and folder access, then expire again. Reject the first period's delayed selection using its stale subscription version.
 
 ## AC-8. Compatibility and recovery
 
-- [ ] Run `pnpm run db:generate` and expect no schema changes. With `DATABASE_URL` scoped to an isolated local PostgreSQL migration login, run `pnpm run db:migrate:hosted` twice. Compare constraints, indexes and outcomes above. Check that `switchqr_runtime` lacks migration, schema creation and deletion privileges.
-- [ ] On copies of both histories, interrupt a migration after its first statement, then try a changed checksum and an unknown version. Expect no partial objects or ledger advance. Restore the original files and rerun.
-- [ ] Close all SQLite connections, restore a consistent backup into another file and compare account and code counts, owner and slug mappings, designs, flags, slots, history and daily totals. Keep the public origin and referenced objects unchanged.
+- [x] Run `pnpm run db:generate` and expect no schema changes. With `DATABASE_URL` scoped to an isolated local PostgreSQL migration login, run `pnpm run db:migrate:hosted` twice. Compare constraints, indexes and outcomes above. Check that `switchqr_runtime` lacks migration, schema creation and deletion privileges.
+- [x] On copies of both histories, interrupt a migration after its first statement, then try a changed checksum and an unknown version. Expect no partial objects or ledger advance. Restore the original files and rerun.
+- [x] Close all SQLite connections, restore a consistent backup into another file and compare account and code counts, owner and slug mappings, designs, flags, slots, history and daily totals. Keep the public origin and referenced objects unchanged.
 - [ ] Configured hosted checks remain pending until an authorized test project is available. Keep local PostgreSQL results separate.
