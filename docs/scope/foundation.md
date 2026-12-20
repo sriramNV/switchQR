@@ -84,13 +84,21 @@ Feature 3 proves the storage rules with real test databases. Feature 5 connects 
 - [x] Document it: `/document data model` · [Changelog](../../CHANGELOG.md) · [Operating instructions](../../README.md#data-storage)
 - [x] Reconcile scope and evidence: `/sync`
 
-### 4. Design system · planned · needs a decision
+### 4. Design system · done
 
 Use English and aim for WCAG 2.2 AA. Put the real QR preview and the next action first. Keep the visual direction in §5. (basis: Your accessibility choice, brief §5 and WCAG 2.2. The target is distinct from a completed audit)
 
 **Done when:** The shared controls support keyboard use, visible focus, contrast, reduced motion, clear errors and 44 px touch targets. Forms and previews work at 360, 768 and 1440 px.
 
-- [ ] Design it (spec): `/architect design system`
+**Spec** [0004. Design system](../specs/0004-design-system.md) · [Design direction](../../design.md) · [Acceptance criteria](../specs/0004-design-system.md#requirements) · [Verification checklist](../specs/0004-design-system/verify.md)
+
+**Code** [Tokens and styles](../../apps/web/app/styles.css) · [Shared controls](../../apps/web/components/ui/) · [Generator shell](../../apps/web/app/page.tsx) · [Design system page](../../apps/web/app/design-system/page.tsx) · [Browser checks](../../tests/design-system/design-system.test.mjs)
+
+- [x] Design it (spec): `/architect design system`
+- [x] Build it: `/develop design system`
+  - [x] Define semantic tokens and theme styles and demonstrate the generator layout with a neutral preview (AC-1, AC-2, AC-6).
+  - [x] Add reusable controls, feedback and dialog behavior using native semantics (AC-3, AC-4).
+  - [x] Check keyboard use, contrast, reduced motion and viewports with browser checks (AC-1 through AC-6).
 
 ## Skeleton
 

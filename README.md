@@ -29,6 +29,12 @@ node apps/api/dist/demo/main.demo.js
 
 See the [foundation verification steps](docs/specs/0001-stack-and-architecture/verify.md) for commands and current evidence.
 
+## Design system
+
+With the local app running, open `/` for the generator layout or `/design-system/` for the shared control gallery. The homepage shows a placeholder and disables download until QR encoding is available. Static input stays in the browser.
+
+Use `pnpm run test:export` to check the static export and design system in Playwright Chromium. The browser checks build the web export first. See the [verification record](docs/specs/0004-design-system/verify.md) for coverage and pending checks. The [review](docs/reviews/2026-12-20-feat-design-system.md) records the owner's decision to defer a focus wrapping issue when a dialog contains an unselected radio group.
+
 ## Data storage
 
 The demo stores SQLite data at `/app/data/switchqr.sqlite` in the Compose volume. Static codes stay on the device. The storage layer preserves issued addresses, change history, editing choices and daily UTC totals. The workspace and browser journeys are separate features.

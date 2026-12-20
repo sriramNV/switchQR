@@ -1,11 +1,15 @@
 export default function NotFoundPage() {
   return (
-    <main className="sheet">
-      <h1>Page not found</h1>
-      <p>Check the address or return to the SwitchQR homepage.</p>
-      <a className="sheet-link" href="/">
-        Go to the homepage
-      </a>
+    <main id="main-content" className="page">
+      <div className="page__intro">
+        <h1 className="page__title">Page not found</h1>
+        <p className="page__lead">Check the address or return to the SwitchQR homepage.</p>
+      </div>
+      <div>
+        <a className="button button--primary" href="/">
+          Go to the homepage
+        </a>
+      </div>
     </main>
   );
 }

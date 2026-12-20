@@ -9,6 +9,7 @@ import {
   mkdtempDisposableSync,
   readdirSync,
   readFileSync,
+  rmSync,
   writeFileSync,
 } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -210,7 +211,9 @@ function installCleanWorkspace(t) {
   const fixtureRoot = resolve('.switchqr');
   mkdirSync(fixtureRoot, { recursive: true });
   const workspace = mkdtempDisposableSync(join(fixtureRoot, 'switchqr-build-'));
-  t.after(() => workspace.remove());
+  t.after(() =>
+    rmSync(workspace.path, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }),
+  );
   const generated = new Set(['node_modules', '.next', 'out', 'dist', 'next-env.d.ts']);
   for (const entry of [
     'package.json',

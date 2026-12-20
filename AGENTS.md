@@ -24,6 +24,7 @@ Start with the [scope](docs/scope/index.md) and the feature’s acceptance crite
 * Document public contracts, ownership, errors and compatibility. Validate inputs at boundaries and settings at startup. Map failures to stable error codes and useful messages. Keep secrets, personal data and full URLs out of diagnostics.
 * Generate Static codes in device memory only. The server enforces ownership and plan rights for Editable codes. Preserve issued URLs, separate edit rights from forwarding and never reuse a slug. Active links use `302` and `Cache-Control: no-store` even if counting fails.
 * Use English and target WCAG 2.2 AA. Check keyboard use, labels, contrast, focus, reduced motion and layouts at 360, 768 and 1440 px.
+* Follow [design.md](design.md) for UI direction. Token values live in `apps/web/app/styles.css`.
 
 ## Development lifecycle
 The project uses GA for every feature. A failed or skipped check stays visible until resolved. These practices draw on the [ISO 12207 overview](https://www.iso.org/standard/90219.html), [NIST SSDF 1.1](https://csrc.nist.gov/pubs/sp/800/218/final) and [OWASP SAMM](https://devguide.owasp.org/en/11-security-gap-analysis/01-guides/01-samm/).

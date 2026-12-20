@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+**Design system.** The local homepage shows the generator layout and a labeled QR placeholder. The `/design-system/` gallery demonstrates shared controls, feedback and dialogs in light and dark themes. QR encoding and downloads remain pending. [Spec 0004](docs/specs/0004-design-system.md) · [Verification](docs/specs/0004-design-system/verify.md)
+
+**Design system validation.** The recorded local checks cover keyboard use, contrast, reduced motion and layouts at 360, 768 and 1440 px. The owner approved the design system and deferred the remaining issue where Shift+Tab can escape a dialog containing an unselected radio group. [Review](docs/reviews/2026-12-20-feat-design-system.md)
+
+**Design system rollback.** Restore the previous web build and matching export and packaged tests together. This change has no storage migration or redirect changes.
+
 **Data model validation.** All 24 domain and SQLite tests and 23 local PostgreSQL tests passed after the final fixes. Independent review approved the storage changes. Configured Supabase verification remains pending. [Spec 0003](docs/specs/0003-data-model.md) · [Review](docs/reviews/2026-12-20-feat-data-model.md#final-review-of-hosted-expiry-and-cursor-bounds-on-20-december-2026)
 
 **Data model rollback.** Keep the database and issued addresses intact. Roll back only to a build compatible with the applied migration history. If restoration is necessary, stop writes and reconcile all changes since the backup before reopening. [Recovery instructions](README.md#data-storage)

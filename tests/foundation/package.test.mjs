@@ -1,4 +1,4 @@
-/* global document, getComputedStyle */
+/* global HTMLElement, document, getComputedStyle */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -29,6 +29,14 @@ function compose(args, expectedStatus, timeout) {
     timeout,
   );
 }
+
+function heading(level, text) {
+  const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`<h${level}(?:\\s[^>]*)?>${escaped}</h${level}>`);
+}
+
+const homeHeading = heading(1, 'QR codes for print');
+const notFoundHeading = heading(1, 'Page not found');
 
 function request(path, method = 'GET', headers = {}) {
   return fetch(new URL(path, baseURL), {
@@ -110,7 +118,7 @@ describe('foundation Docker package', () => {
     assert.match(response.headers.get('content-type'), /^text\/html/);
     assert.match(response.headers.get('cache-control'), /\bno-cache\b|\bmust-revalidate\b/);
     const html = await response.text();
-    assert.match(html, /<h1>QR codes for print<\/h1>/);
+    assert.match(html, homeHeading);
     const assets = [...new Set(html.match(/\/_next\/static\/[^"\\<>\s]+\.(?:js|css)/g))];
     assert.ok(assets.some(asset => asset.endsWith('.css')));
     assert.ok(assets.some(asset => asset.endsWith('.js')));
@@ -146,7 +154,7 @@ describe('foundation Docker package', () => {
       const response = await request(path, 'GET', { Accept: 'text/html' });
       assert.equal(response.status, 404, path);
       assert.match(response.headers.get('content-type'), /^text\/html/, path);
-      assert.match(await response.text(), /<h1>Page not found<\/h1>/);
+      assert.match(await response.text(), notFoundHeading);
     }
   });
 
@@ -174,7 +182,7 @@ describe('foundation Docker package', () => {
       const response = await request(path);
       assert.equal(response.status, 404, path);
       assert.match(response.headers.get('content-type'), /^text\/html/);
-      assert.match(await response.text(), /<h1>Page not found<\/h1>/);
+      assert.match(await response.text(), notFoundHeading);
 
       const head = await request(path, 'HEAD');
       assert.equal(head.status, 404, path);
@@ -184,7 +192,7 @@ describe('foundation Docker package', () => {
     for (const path of ['/404.html', '/missing-page']) {
       const response = await request(path, 'GET', { Range: 'bytes=0-8' });
       assert.equal(response.status, 404, path);
-      assert.match(await response.text(), /<h1>Page not found<\/h1>/);
+      assert.match(await response.text(), notFoundHeading);
     }
   });
 
@@ -199,7 +207,7 @@ describe('foundation Docker package', () => {
     const conditional = await request(path, 'GET', { 'If-None-Match': etag });
     assert.equal(conditional.status, 404);
     assert.match(conditional.headers.get('cache-control'), /\bno-cache\b/);
-    assert.match(await conditional.text(), /<h1>Page not found<\/h1>/);
+    assert.match(await conditional.text(), notFoundHeading);
 
     const head = await request(path, 'HEAD', { Range: 'bytes=0-8' });
     assert.equal(head.status, 404);
@@ -332,6 +340,7 @@ describe('foundation Docker package', () => {
 
             const response = await page.goto(route.path);
             assert.equal(response?.status(), route.status);
+            await page.bringToFront();
             assert.ok(
               await page
                 .getByRole('main')
@@ -341,23 +350,44 @@ describe('foundation Docker package', () => {
             assert.equal(await page.locator('html').getAttribute('lang'), 'en');
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
 
-            for (const label of ['SwitchQR', route.link]) {
+            const readFocus = () =>
+              page.evaluate(() => {
+                const element = document.activeElement;
+                if (!(element instanceof HTMLElement)) return null;
+                const style = getComputedStyle(element);
+                return {
+                  text: element.textContent?.trim() ?? '',
+                  visible:
+                    element.matches(':focus-visible') &&
+                    style.outlineStyle !== 'none' &&
+                    Number.parseFloat(style.outlineWidth) > 0,
+                  height: element.getBoundingClientRect().height,
+                };
+              });
+
+            await page.keyboard.press('Tab');
+            const skip = await readFocus();
+            assert.ok(skip?.visible, 'Skip link needs visible keyboard focus');
+            assert.ok(skip.height >= 44, 'Skip link needs a 44px target');
+
+            await page.keyboard.press('Tab');
+            const wordmark = await readFocus();
+            assert.equal(wordmark?.text, 'SwitchQR');
+            assert.ok(wordmark.visible, 'SwitchQR needs visible keyboard focus');
+            assert.ok(wordmark.height >= 44, 'SwitchQR needs a 44px target');
+
+            let target = null;
+            for (let step = 0; step < 12; step++) {
               await page.keyboard.press('Tab');
-              const focus = await page
-                .getByRole('link', { name: label, exact: true })
-                .evaluate(link => {
-                  const style = getComputedStyle(link);
-                  return {
-                    visible:
-                      link.matches(':focus-visible') &&
-                      style.outlineStyle !== 'none' &&
-                      Number.parseFloat(style.outlineWidth) > 0,
-                    height: link.getBoundingClientRect().height,
-                  };
-                });
-              assert.ok(focus.visible, `${label} needs visible keyboard focus`);
-              assert.ok(focus.height >= 44, `${label} needs a 44px target`);
+              const focus = await readFocus();
+              assert.ok(focus?.visible, `focus needs a visible outline at step ${step}`);
+              if (focus.text === route.link) {
+                target = focus;
+                break;
+              }
             }
+            assert.ok(target, `${route.link} is reachable by keyboard`);
+            assert.ok(target.height >= 44, `${route.link} needs a 44px target`);
             await Promise.all([page.waitForURL(route.target), page.keyboard.press('Enter')]);
           });
         }
