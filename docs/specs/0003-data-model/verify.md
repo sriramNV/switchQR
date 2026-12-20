@@ -2,6 +2,62 @@
 
 [Feature 3](../../scope/foundation.md#data-model) · [Spec 0003](../0003-data-model.md#requirements) · [Storage interface](../../../apps/api/src/db/application/contracts.ts)
 
+## Verification on 20 December 2026
+
+**FAIL** on `feat/data-model` at `1780f988b8e41f7d7c275be08db5d71114a3d3e9`. Both local engines rejected the unauthorized operations below. The returned errors fall outside the [documented operation contracts](../0003-data-model.md#internal-api-and-transactions). No foreign records were returned, no refused key was consumed and no partial selection was saved. The checklist and scope gate remain open.
+
+| Affected operation | Reproduction on each engine | Observed | Documented failures |
+|---|---|---|---|
+| AC-3, `createCode` | Create two Pro accounts and a folder for the second. Submit a Website confirmation as the first with that folder. Repeat with an unauthorized logo key. | Foreign folder returned `NOT_FOUND`. Unauthorized logo returned `EDIT_DENIED`. A Free owner submitting a folder also received `EDIT_DENIED`. Retrying the refused key without the folder succeeded. | `INVALID_INPUT`, `QUOTA_REACHED`, `CONFLICT` |
+| AC-7, `selectFree` | Expire Pro with five codes. Supply the effective subscription version, two owned IDs and one ID from a second account. | `NOT_FOUND` twice on each engine. The account remained pending with zero slots. | `INVALID_INPUT`, `EDIT_DENIED`, `CONFLICT` |
+
+### Environment and commands
+
+Windows, Node.js `24.24.0`, pnpm `10.32.1`, SQLite `3.54.1` and PostgreSQL `17.12` in a disposable loopback container. After an interrupted setup, Docker Desktop was restarted and PostgreSQL was recreated. The SQLite file still held only migration `0001` and zero accounts. Both stores had eight empty application tables before the first issuance.
+
+| Root command or observation | Result |
+|---|---|
+| `pnpm install --frozen-lockfile`, `pnpm run build:api` | Exit 0. pnpm skipped esbuild install scripts. Both API targets compiled. |
+| `pnpm run db:generate` | Exit 0. Drizzle reported eight tables and no changes. |
+| `pnpm run db:migrate:demo .switchqr/verify-0003.sqlite` twice | Both runs exited 0. One ledger entry, `0001`. Both `PRAGMA foreign_keys` and `PRAGMA recursive_triggers` returned 1 on the adapter connection. |
+| `pnpm run db:migrate:hosted` twice with a disposable local migration login | Both exited 0. Both queries of `switchqr_migrations.schema_migrations` returned `0000` and `0001`. Each startup query counted zero accounts. |
+| `node .switchqr/verify-0003-1780f98/<probe>.mjs <engine>` | Temporary probes `identity`, `rights`, `recovery` and `boundary` ran with `sqlite` and `pg`. Each exited 0 and printed observations, including the mismatches above. These probes exercised the compiled storage interfaces. They are local scratch files outside the regression suite. |
+
+The PostgreSQL application used a separate login in `switchqr_runtime`. Synthetic identities, clock changes, logo authorization and plan events were simulated. The local simulator used `DemoStore` with each database. The hosted adapter had no `applyPlan` method or demo module. Configured Supabase verification remains pending because no authorized hosted test project was used. HTTP, browser and deployment checks belong to later features.
+
+### Runtime evidence
+
+Results matched on SQLite and local PostgreSQL unless specified. All twelve internal operations ran. No missing tables or unapplied migrations were observed.
+
+| Criterion | Observations |
+|---|---|
+| AC-1 passed | Live column counts in spec order were 7, 7, 4, 18, 5, 4, 6 and 7. Two identities and a named Website code survived reopening. Profile, active Free subscription version 1, owner, ID, slug, configured address, creation time, destination and design matched. The default was version 1, `#14231F`, no logo. |
+| AC-2 passed | A collision succeeded on attempt two. Three collisions gave `STORAGE_UNAVAILABLE`. Eight delete, replacement or identity changes failed per engine. After edit, reopen and full quota, replay returned the same issuance with one creation row. Changed input conflicted. An upgrade allowed the refused fourth draft. |
+| AC-3 failed on the error contract | Private detail, save and counts returned `NOT_FOUND` and the other list was empty. Folder retries succeeded, normalized duplicates conflicted and separate owners could reuse the name. One repeated report stayed pending, changed input conflicted and delivery stayed active. Four pages of 25 contained 100 distinct IDs, including 98 tied times. Owner, ordering, hostname, rights and totals matched. Static creation failed. No visitor or draft columns, history URLs or private diagnostic values appeared. |
+| AC-4 passed | A became B at version 2 with the same address, design and earlier scan. History contained only versions 1 and 2 with the expected actor and time. Stale, unchanged, credentialed, malformed, control character and normalized loop cases preserved the committed pair after reopening. Forced history failure gave `STORAGE_UNAVAILABLE` and rolled back. |
+| AC-5 passed | First two active resolutions across restart added two scans. Four lookups alone added none. Concurrent and late writes produced 11 and 12 in adjacent UTC days, lifetime 23 and latest time 18 ms after midnight. Empty history returned zero and null. Gaps were zero. Both 7 and 90 day windows rejected earlier dates. Interrupting counts gave `COUNT_FAILED` without affecting resolution. Interrupting lookup gave `STORAGE_UNAVAILABLE` without a target. |
+| AC-6 passed | At 3 and 100 retained codes, including paused and restricted rows, separate connections competing for the final slot gave one success and one `QUOTA_REACHED`. Matching confirmations shared one creation row. A save 1 ms before scheduled expiry succeeded. A waiting writer released at expiry received `EDIT_DENIED`. Expiry committed once and cleared cancellation. Removing a disposable subscription blocked edits and issuance but preserved active delivery. |
+| AC-7 failed on the error contract | Five active resolutions and zero edits while pending. Wrong counts and duplicates gave `INVALID_INPUT`. Competing choices yielded one success and one conflict. Sorted slots 1 to 3, three access entries and the identical retry survived restart. Three edits succeeded and two were denied. Downloads, folders and logos were retained. A paused code could be chosen. Resume rejected replacement data and restrictions. Release preserved pause. Upgrade restored editing and folders. An earlier term's version conflicted after the next expiry. |
+| AC-8 passed locally | SQLite table and foreign key pragmas and PostgreSQL catalogs showed nine restrictive foreign keys and the four named indexes. Both rejected eight invalid writes covering versions, slots, design, content type, folder ownership, history changes and UTC day mismatch. PostgreSQL privilege queries denied ledger access, schema creation, deletion and truncation. Both migrations rejected an interrupted statement, changed checksum and injected version `9999` without partial objects or new ledger rows. Original histories ran again. A closed SQLite backup restored all eight tables field for field, including 12 accounts, 228 codes, 3 restricted rows, 3 slots and 26 scans. `PRAGMA foreign_key_check` returned no rows. |
+
+Repeat the failure cases above and the affected ownership, retry and selection checks after correction.
+
+## Focused debug checks on 20 December 2026
+
+The shared folder and logo checks returned edit errors during creation. The selection path used the same missing record error as an individual code lookup. The fix distinguishes invalid input to a new confirmation or selection from denied edits to existing records. A missing or inconsistent subscription now gives `CONFLICT` on creation and simulated plan changes. Delivery stays independent.
+
+On Windows with Node.js `24.24.0` and pnpm `10.32.1`, the scratch probe `node .switchqr/verify-0003-1780f98/debug-contract.mjs <engine>` exited 1 on `1780f98` and 0 after rebuilding with `pnpm run build:api`. Both `sqlite` and `pg` used disposable local databases. Plan changes, the clock and logo authorization were simulated. The existing nine configuration and tooling tests passed with `pnpm run test`.
+
+| Regression to cover | Observed after the fix on both engines |
+|---|---|
+| AC-3 creation and editing | Missing or foreign folders, unauthorized logos and Free premium references gave `INVALID_INPUT` during creation. Usage remained zero. The same key worked with authorized references. Editing retained `NOT_FOUND` for foreign records and `EDIT_DENIED` for unauthorized logos. |
+| AC-7 selection | Missing, foreign and duplicate IDs gave `INVALID_INPUT`. No slots or selection events were written. A valid retry survived restart. Changed sets and stale versions gave `CONFLICT` and an ineligible account received `EDIT_DENIED`. |
+| AC-2 and AC-6 retries and rights | Replay at quota returned the original issuance. A new draft returned `QUOTA_REACHED`. Removing the subscription blocked creation and simulated plan changes with `CONFLICT`. The saved link still resolved. |
+
+The companion `rights.mjs` probe also confirmed one winner for the last Free and Pro slots, five active resolutions after expiry and exactly three editable codes after selection and restart. Repeat AC-3 and AC-7 with the AC-2, AC-6 and AC-8 compatibility checks during the next verification. The earlier failed gate remains open. Configured hosted checks remain pending.
+
+## Verification procedure
+
 Use disposable stores and synthetic inputs. Record the revision, Node and pnpm versions, database engine, commands and observations for each run. Keep SQLite, local PostgreSQL, simulated plan changes and configured hosted results separate. Do not record private field values.
 
 Run `pnpm install --frozen-lockfile` and `pnpm run build:api` from the root. Import `openDemo` from `apps/api/dist/demo/db/demo.js` with a fresh file, a fixed public origin and a controllable millisecond clock. For PostgreSQL use `openHosted` from `apps/api/dist/hosted/db/hosted.js` with an HTTPS origin and a restricted server login. A local harness can construct `DemoStore` with `postgresDatabase` for simulated plan events. The hosted build must omit the simulator.

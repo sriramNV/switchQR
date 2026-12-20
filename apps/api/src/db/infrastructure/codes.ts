@@ -65,14 +65,19 @@ export function owned(origin: string, a: Account, c: CodeRow & Aggregate): Owned
     },
   };
 }
-export async function current(db: Session, owner: string, id: string) {
+export async function current(
+  db: Session,
+  owner: string,
+  id: string,
+  missing: 'NOT_FOUND' | 'INVALID_INPUT' = 'NOT_FOUND',
+) {
   uuid(id);
   const [row] = await db.query<CodeRow>(
     'SELECT ' + columns + ' FROM editable_codes c WHERE c.owner_id=? AND c.id=?' + db.lock,
     owner,
     id,
   );
-  requireValue(row, 'NOT_FOUND');
+  requireValue(row, missing);
   return row;
 }
 export function values(input: Changes, origin: string, before?: CodeRow) {
@@ -102,19 +107,21 @@ export async function permissions(
   v: ReturnType<typeof values>,
   before?: CodeRow,
 ) {
-  requireValue(a.valid && mayEdit(a.state.selection, before?.free_slot ?? null), 'EDIT_DENIED');
+  // Creation treats unavailable design and folder references as invalid draft input.
+  const denied = before ? 'EDIT_DENIED' : 'INVALID_INPUT';
+  requireValue(a.valid && mayEdit(a.state.selection, before?.free_slot ?? null), denied);
   if (v.folderId !== (before?.folder_id ?? null)) {
-    requireValue(a.state.plan === 'pro', 'EDIT_DENIED');
+    requireValue(a.state.plan === 'pro', denied);
     if (v.folderId)
       requireValue(
         (await db.query('SELECT id FROM folders WHERE owner_id=? AND id=?', a.id, v.folderId))
           .length,
-        'NOT_FOUND',
+        before ? 'NOT_FOUND' : 'INVALID_INPUT',
       );
   }
   if (v.logoKey !== (before?.logo_key ?? null)) {
-    requireValue(a.state.plan === 'pro', 'EDIT_DENIED');
-    if (v.logoKey) requireValue(options.authorizeLogo?.(a.id, v.logoKey) === true, 'EDIT_DENIED');
+    requireValue(a.state.plan === 'pro', denied);
+    if (v.logoKey) requireValue(options.authorizeLogo?.(a.id, v.logoKey) === true, denied);
   }
 }
 export async function history(db: Session, a: Account, id: string, version: number) {

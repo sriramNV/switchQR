@@ -186,7 +186,7 @@ export class Store implements Storage {
         requireValue(previous.create_fingerprint === fingerprint, 'CONFLICT');
         return issued(origin, previous);
       }
-      requireValue(a.valid, 'EDIT_DENIED');
+      requireValue(a.valid, 'CONFLICT');
       requireValue(a.state.canCreate, 'QUOTA_REACHED');
       await permissions(db, a, this.options, v);
       const id = randomUUID(),
@@ -298,7 +298,7 @@ export class Store implements Storage {
       const sorted = [...ids].sort();
       const selected: CodeRow[] = [];
       for (const id of sorted) {
-        const row = await current(db, owner, id);
+        const row = await current(db, owner, id, 'INVALID_INPUT');
         if (a.state.selection === 'locked') requireValue(row.free_slot !== null, 'CONFLICT');
         selected.push(row);
       }

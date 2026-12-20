@@ -8,8 +8,7 @@ export class DemoStore extends Store implements DemoStorage {
   applyPlan(owner: string, expected: number, term: Term) {
     return this.withAccount('applyPlan', owner, true, async (db, a) => {
       fields(term, ['plan', 'status', 'paidThrough', 'cancelAtEnd']);
-      requireValue(a.valid, 'EDIT_DENIED');
-      requireValue(a.state.subscriptionVersion === expected, 'CONFLICT');
+      requireValue(a.valid && a.state.subscriptionVersion === expected, 'CONFLICT');
       validateTerm(term, a.now);
       const t = a.term;
       if (
