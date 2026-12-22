@@ -1,30 +1,47 @@
 import type { ReactNode } from 'react';
 import { QrCornerIcon } from './icons';
-import { StatusBadge } from './status-badge';
+import { StatusBadge, type Tone } from './status-badge';
 
 export type QRPreviewProps = {
   children?: ReactNode;
-  caption?: string;
+  badge?: ReactNode;
+  badgeTone?: Tone;
+  caption?: ReactNode;
+  title?: string;
+  description?: string;
+  live?: boolean;
 };
 
-export function QRPreview({ children, caption }: QRPreviewProps) {
+export function QRPreview({
+  children,
+  badge,
+  badgeTone = 'info',
+  caption,
+  title = 'Preview placeholder',
+  description = 'The encoded QR code will appear here once QR generation is connected.',
+  live = false,
+}: QRPreviewProps) {
+  const hasBadge = badge !== null;
+  const hasCaption = hasBadge || caption !== undefined;
   return (
     <figure className="qr-preview">
       <div className="qr-preview__canvas">
         {children ?? (
-          <div className="qr-preview__placeholder">
+          <div className="qr-preview__placeholder" role={live ? 'status' : undefined}>
             <QrCornerIcon className="qr-preview__icon" />
-            <p className="qr-preview__title">Preview placeholder</p>
-            <p className="qr-preview__text">
-              The encoded QR code will appear here once QR generation is connected.
-            </p>
+            <p className="qr-preview__title">{title}</p>
+            <p className="qr-preview__text">{description}</p>
           </div>
         )}
       </div>
-      <figcaption className="qr-preview__caption">
-        <StatusBadge tone="info">Illustrative preview</StatusBadge>
-        <span>{caption ?? 'Download stays disabled until QR generation is available.'}</span>
-      </figcaption>
+      {hasCaption && (
+        <figcaption className="qr-preview__caption">
+          {hasBadge && (
+            <StatusBadge tone={badgeTone}>{badge ?? 'Illustrative preview'}</StatusBadge>
+          )}
+          {typeof caption === 'string' ? <span>{caption}</span> : caption}
+        </figcaption>
+      )}
     </figure>
   );
 }

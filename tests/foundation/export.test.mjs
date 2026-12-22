@@ -283,7 +283,7 @@ test('Tooling AC-1 and AC-2 a frozen install can type check the workspace before
 
 test('Tooling AC-3 build:web produces a fresh web export', t => {
   const [home] = buildInCleanWorkspace(t, 'build:web', ['apps/web/out/index.html']);
-  assert.match(readFileSync(home, 'utf8'), /QR codes for print/);
+  assert.match(readFileSync(home, 'utf8'), /Create your QR code/);
 });
 
 test('Tooling AC-3 build:api produces fresh demo and hosted entry points', t => {

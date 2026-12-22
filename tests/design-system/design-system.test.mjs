@@ -177,10 +177,10 @@ describe('design system browser checks', () => {
         await page.bringToFront();
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
         assert.ok(
-          await page.getByRole('heading', { level: 1, name: 'QR codes for print' }).isVisible(),
+          await page.getByRole('heading', { level: 1, name: 'Create your QR code' }).isVisible(),
         );
-        assert.ok(await page.getByText('Preview placeholder').isVisible());
-        assert.ok(await page.getByText('Illustrative preview').isVisible());
+        assert.ok(await page.getByText('Enter a website address', { exact: true }).isVisible());
+        assert.ok(await page.getByText('No code yet').isVisible());
         const download = page.getByRole('button', { name: 'Download QR' });
         assert.equal(await download.isDisabled(), true);
         assert.equal(await download.getAttribute('aria-describedby'), 'download-note');
@@ -546,10 +546,17 @@ describe('design system browser checks', () => {
 
       assert.equal(page.url(), `${baseURL}/`, `JavaScript ${javaScriptEnabled} keeps the URL`);
       assert.equal(await destination.inputValue(), value);
-      assert.deepEqual(
-        requests.slice(requestCount),
-        [],
-        `JavaScript ${javaScriptEnabled} sends no request`,
+      const sentAfterEnter = requests.slice(requestCount);
+      assert.ok(
+        sentAfterEnter.every(url => {
+          const parsed = new URL(url);
+          return parsed.origin === baseURL && parsed.pathname.startsWith('/_next/static/');
+        }),
+        `JavaScript ${javaScriptEnabled} sends no destination request, only code assets`,
+      );
+      assert.ok(
+        requests.every(url => !url.includes('private-menu') && !url.includes('secret')),
+        `JavaScript ${javaScriptEnabled} keeps the destination out of request URLs`,
       );
     }
   });

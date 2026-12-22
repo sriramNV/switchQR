@@ -1,6 +1,6 @@
 # SwitchQR
 
-The foundation serves an exported Next.js homepage and a NestJS health check on one port. [The scope](docs/scope/index.md) tracks delivery of the QR generator and saved links.
+SwitchQR lets you create a Static website QR code in your browser without an account. The local demo serves the exported Next.js site and NestJS API on one port. [The scope](docs/scope/index.md) tracks saved links and other planned features.
 
 ## Local package
 
@@ -15,6 +15,32 @@ $env:PUBLIC_DIR = 'apps/web/out'
 $env:DEMO_DATABASE_FILE = '.switchqr/demo.sqlite'
 node apps/api/dist/demo/main.demo.js
 ```
+
+## Static website QR
+
+1. Open the [local homepage](http://localhost:3000/) and leave **Static** selected. Enter the full website address, including `https://` or `http://`.
+2. Check **Destination** under the preview. The default PNG is 1024 × 1024 px. You can also choose 512 or 2048 px per side, or select **SVG** for a scalable image. Select **Download QR** to save `switchqr.png` or `switchqr.svg`.
+3. Keep the white border intact. Scan the downloaded file and a sample at the intended print size. Check that the correct page opens. If the address changes, you need a new code and a new print.
+
+The browser removes surrounding whitespace and keeps the rest of the address, including Unicode, query parameters and fragments. Anyone who scans the code can read the full address. Leave out private links and access tokens.
+
+SwitchQR checks the format in browser memory. It never sends the address to the server or visits the destination. Once the page loads, you can generate and download codes offline. Reloading clears the field.
+
+**Editable** shows an illustrative preview and disables download. Switching back to **Static** restores the preview for a valid address. Opening the demo workspace does not transfer the address.
+
+To inspect an enlarged code with the keyboard, select **Enlarge preview**, then press Tab to focus the preview content. Use the arrow keys or Page Down to scroll when the image exceeds the window height. Press Escape to close the preview and return to the trigger.
+
+### Troubleshooting and verification
+
+For an invalid address, check the prefix and hostname. Remove any embedded credentials, spaces or backslashes. If the address is too long to encode, shorten it.
+
+If the preview fails, select **Try again**. If the download fails, select **Download QR** again. Both actions keep your input. Changing the address, mode, format or size cancels a pending download.
+
+To check the browser workflow locally, run `pnpm run test:export` from the repository root with Playwright Chromium installed. The [Static QR checks](tests/static-qr/static-qr.test.mjs) serve the web export without an API or database and decode downloaded files independently. See the [verification record](docs/specs/0006-static-website-qr/verify.md) for results. The optional `GET /api/demo/session` request controls demo links only. A 404 for that request on a static file server leaves the generator usable.
+
+### Rollback
+
+The release owner can restore the previous compatible web build with all its matching assets. For Compose, use the [demo rollback instructions](#demo-workspace). Confirm that the earlier homepage shows a placeholder with download disabled and that a previously downloaded Static code still scans to its original address. This feature adds no API endpoint, configuration setting or database migration.
 
 ## Configuration
 
@@ -33,7 +59,7 @@ See the [foundation verification steps](docs/specs/0001-stack-and-architecture/v
 
 ## Design system
 
-With the local app running, open `/` for the generator layout or `/design-system/` for the shared control gallery. The homepage shows a placeholder and disables download until QR encoding is available. Static input stays in the browser.
+With the local app running, open `/` for the [Static website QR generator](#static-website-qr) or `/design-system/` for the shared control gallery.
 
 Use `pnpm run test:export` to check the static export and design system in Playwright Chromium. The browser checks build the web export first. See the [verification record](docs/specs/0004-design-system/verify.md) for coverage and pending checks. The [review](docs/reviews/2026-12-20-feat-design-system.md) records the owner's decision to defer a focus wrapping issue when a dialog contains an unselected radio group.
 

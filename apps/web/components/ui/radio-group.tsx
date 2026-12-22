@@ -14,6 +14,8 @@ export type RadioGroupProps = {
   name: string;
   options: readonly RadioOption[];
   defaultValue?: string;
+  value?: string;
+  onChange?: (value: string) => void;
   disabled?: boolean;
   hint?: string;
   error?: string;
@@ -24,6 +26,8 @@ export function RadioGroup({
   name,
   options,
   defaultValue,
+  value,
+  onChange,
   disabled,
   hint,
   error,
@@ -32,6 +36,7 @@ export function RadioGroup({
   const hintId = hint ? `${generatedId}-hint` : undefined;
   const errorId = error ? `${generatedId}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
+  const controlled = value !== undefined;
 
   return (
     <fieldset
@@ -49,7 +54,15 @@ export function RadioGroup({
               type="radio"
               name={name}
               value={option.value}
-              defaultChecked={defaultValue === option.value}
+              checked={controlled ? value === option.value : undefined}
+              defaultChecked={controlled ? undefined : defaultValue === option.value}
+              onChange={
+                onChange
+                  ? event => {
+                      if (event.target.checked) onChange(option.value);
+                    }
+                  : undefined
+              }
             />
             <span className="radio-option__text">
               <span className="radio-option__label">{option.label}</span>

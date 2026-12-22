@@ -8,7 +8,7 @@ Within the requested phase, apply the defaults in the policy instead of repeatin
 ## Stack
 The [architecture decision](docs/specs/0001-stack-and-architecture.md#proposed-stack) defines the stack. The scaffold pins Node.js `24.24.0`, pnpm `10.32.1` and strict TypeScript `5.9.3`. Next.js `16.2.6` App Router and React `19.2.6` build the static site. NestJS `11.1.16` with Express `5.2.1` and `@nestjs/serve-static` `5.0.4` serves it from one Node process. Docker and Compose package the demo. Playwright `1.58.2` drives browser checks.
 
-The [brief](docs/SwitchQR-build-brief.md) §6 defines the intended stack. The API now uses Node SQLite, Drizzle ORM `0.45.4` and postgres `3.4.11` for storage. Supabase integration, Render, Tailwind CSS, shadcn/ui, `qr-code-styling`, Recharts, Vitest and the Razorpay adapter remain planned. Confirm installed versions against workspace manifests.
+The [brief](docs/SwitchQR-build-brief.md) §6 defines the intended stack. The API now uses Node SQLite, Drizzle ORM `0.45.4` and postgres `3.4.11` for storage. The web app uses `qr-code-styling` `1.9.2` for Static codes. Supabase integration, Render, Tailwind CSS, shadcn/ui, Recharts, Vitest and the Razorpay adapter remain planned. Confirm installed versions against workspace manifests.
 
 ## Build approach
 Skateboard (prove the smallest usable website QR journey first, then expand it).
@@ -49,7 +49,7 @@ The pnpm workspace uses one root lockfile and shares strict TypeScript settings 
 
 Use the pinned Node.js and pnpm versions with `pnpm install --frozen-lockfile`. The scaffold tests use Node's built in test runner. [CI](.github/workflows/lifecycle.yml) runs the workspace checks after a frozen install and Playwright Chromium setup.
 
-Run `pnpm run build` to build the workspace, `pnpm test` for configuration, `pnpm run test:export` for the browser export boundary and `pnpm run test:packaged` for Docker and browser checks.
+Run `pnpm run build` to build the workspace, `pnpm test` for configuration, storage and demo checks, `pnpm run test:export` for export boundaries, design system and Static QR browser checks, and `pnpm run test:packaged` for Docker and browser checks.
 
 `pnpm dev` builds the workspace and serves the local demo on `127.0.0.1:3000` by default. Run `pnpm run build:web` for the static export and `pnpm run build:api` to compile both API targets. Run `pnpm lint`, `pnpm format:check` and `pnpm typecheck` before committing. Use `pnpm format` to apply Prettier.
 
@@ -67,6 +67,8 @@ The owner gives standing approval to merge all completed feature work into `main
 ## Agent skills
 Revisit the NestJS, Drizzle and pnpm skills after confirming versions in the scaffold.
 MCP servers: Supabase (recommended for read only beta testing), Razorpay (recommended for the later billing phase). Neither is connected.
+
+Declined: Agent Skill and MCP discovery for qr-code-styling, jsdom and jsQR.
 
 ## Context files
 <!-- Nested AGENTS.md files are listed here as they are created -->

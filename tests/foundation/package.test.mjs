@@ -35,7 +35,7 @@ function heading(level, text) {
   return new RegExp(`<h${level}(?:\\s[^>]*)?>${escaped}</h${level}>`);
 }
 
-const homeHeading = heading(1, 'QR codes for print');
+const homeHeading = heading(1, 'Create your QR code');
 const notFoundHeading = heading(1, 'Page not found');
 
 function request(path, method = 'GET', headers = {}) {
@@ -315,7 +315,7 @@ describe('foundation Docker package', () => {
       {
         path: '/',
         status: 200,
-        heading: 'QR codes for print',
+        heading: 'Create your QR code',
         link: 'Service health',
         target: '/health',
       },

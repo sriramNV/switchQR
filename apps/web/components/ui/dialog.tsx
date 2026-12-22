@@ -36,6 +36,38 @@ function isRadioGroupStop(element: HTMLElement, dialog: HTMLElement) {
   return group.find(candidate => isBaseTabbable(candidate)) === input;
 }
 
+export function trapDialogFocus(
+  event: KeyboardEvent<HTMLDialogElement>,
+  dialog: HTMLDialogElement,
+) {
+  if (event.key !== 'Tab') return;
+  const focusable = [...dialog.querySelectorAll<HTMLElement>(focusableSelector)]
+    .filter(element => isBaseTabbable(element) && isRadioGroupStop(element, dialog))
+    .map((element, index) => ({ element, index }))
+    .sort((a, b) => {
+      const aOrder = a.element.tabIndex > 0 ? a.element.tabIndex : Number.MAX_SAFE_INTEGER;
+      const bOrder = b.element.tabIndex > 0 ? b.element.tabIndex : Number.MAX_SAFE_INTEGER;
+      return aOrder - bOrder || a.index - b.index;
+    })
+    .map(({ element }) => element);
+  if (focusable.length === 0) {
+    event.preventDefault();
+    dialog.focus();
+    return;
+  }
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  const active = document.activeElement;
+  if (!first || !last) return;
+  if (event.shiftKey && (active === first || !dialog.contains(active))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (active === last || !dialog.contains(active))) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
 export function Dialog({
   triggerLabel,
   title,
@@ -74,34 +106,8 @@ export function Dialog({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDialogElement>) {
-    if (event.key !== 'Tab') return;
     const dialog = dialogRef.current;
-    if (!dialog) return;
-    const focusable = [...dialog.querySelectorAll<HTMLElement>(focusableSelector)]
-      .filter(element => isBaseTabbable(element) && isRadioGroupStop(element, dialog))
-      .map((element, index) => ({ element, index }))
-      .sort((a, b) => {
-        const aOrder = a.element.tabIndex > 0 ? a.element.tabIndex : Number.MAX_SAFE_INTEGER;
-        const bOrder = b.element.tabIndex > 0 ? b.element.tabIndex : Number.MAX_SAFE_INTEGER;
-        return aOrder - bOrder || a.index - b.index;
-      })
-      .map(({ element }) => element);
-    if (focusable.length === 0) {
-      event.preventDefault();
-      dialog.focus();
-      return;
-    }
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    const active = document.activeElement;
-    if (!first || !last) return;
-    if (event.shiftKey && (active === first || !dialog.contains(active))) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && (active === last || !dialog.contains(active))) {
-      event.preventDefault();
-      first.focus();
-    }
+    if (dialog) trapDialogFocus(event, dialog);
   }
 
   return (

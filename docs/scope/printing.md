@@ -4,13 +4,24 @@
 
 ## First release
 
-### 6. Static website QR · planned · needs a decision
+<a id="static-website-qr"></a>
+
+### 6. Static website QR · done
 
 Let a guest enter a URL on `/`, compare Static and Editable, and download a working code without signing in. Explain why a printed Static code cannot change. (basis: Brief §§2, 4 and 9. A real download is the shortest path to a useful result)
 
-**Done when:** Static is the default. PNG at 512, 1024 or 2048 px and SVG decode to the entered URL without a database. PNG defaults to 1024 px. The preview preserves a four module clear margin and handles missing or invalid input.
+**Done when:** Static is the default. PNG at 512, 1024 or 2048 px and SVG decode to the entered URL without an API or database. PNG defaults to 1024 px. The preview preserves a four module clear margin and handles missing or invalid input. Switching to Editable clears the Static preview and blocks download. Both mode descriptions remain visible without demo access.
 
-- [ ] Design it (spec): `/architect static website qr`
+- [x] Design it (spec): [0006 Static website QR](../specs/0006-static-website-qr.md)
+- [x] Build it: [Generator](../../apps/web/components/static-qr-generator.tsx) · [Encoder](../../apps/web/lib/qr-encoder.ts)
+  - [x] Validate the address, handle mode changes and generate a local 1024 px PNG (AC-1 through AC-4).
+  - [x] Add SVG and PNG sizes, discard stale exports and recover from errors (AC-2 through AC-5).
+  - [x] Update homepage checks and cover file decoding, privacy and accessibility (AC-1 through AC-5).
+- [x] Verify it: [Static website QR verification](../specs/0006-static-website-qr/verify.md)
+- [x] Test it: [Browser checks](../../tests/static-qr/static-qr.test.mjs) · [Regression results](../specs/0006-static-website-qr/test-results.md)
+- [x] Review it with a fresh model: [Approved](../reviews/2026-12-22-feat-static-website-qr.md#independent-followup-generator-5b9c389)
+- [x] Document it: [Changelog](../../CHANGELOG.md#unreleased) · [Operating instructions](../../README.md#static-website-qr)
+- [x] Reconcile scope and evidence: [Web guide](../../apps/web/AGENTS.md) · [Project guide](../../AGENTS.md)
 
 ### 7. Editable draft and demo entry · planned · needs a decision
 

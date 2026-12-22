@@ -19,7 +19,7 @@
     "format:check": "prettier --check .",
     "typecheck": "pnpm --filter @switchqr/shared run build && pnpm -r run typecheck",
     "test": "pnpm run build:api && node --test tests/config.test.mjs tests/data-model/rules.test.mjs tests/data-model/sqlite.test.mjs tests/demo/workspace.test.mjs",
-    "test:export": "node --test --test-concurrency=1 tests/foundation/export.test.mjs tests/design-system/design-system.test.mjs",
+    "test:export": "node --test --test-concurrency=1 tests/foundation/export.test.mjs tests/design-system/design-system.test.mjs tests/static-qr/static-qr.test.mjs",
     "test:postgres": "pnpm run build:api && node --test tests/data-model/postgres.test.mjs",
     "test:packaged": "pnpm run test:postgres && node --test tests/foundation/package.test.mjs"
   },
@@ -27,6 +27,8 @@
     "@eslint/js": "10.0.1",
     "eslint": "10.17.0",
     "globals": "17.15.0",
+    "jsdom": "31.3.0",
+    "jsqr": "1.4.0",
     "playwright": "1.58.2",
     "prettier": "3.10.3",
     "typescript": "5.9.3",
