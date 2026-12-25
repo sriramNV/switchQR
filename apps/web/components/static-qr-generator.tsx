@@ -17,6 +17,7 @@ import {
   type QrFormat,
   type QrSize,
 } from '../lib/qr-encoder';
+import { useEditableDraft } from './use-editable-draft';
 import { Button } from './ui/button';
 import { trapDialogFocus } from './ui/dialog';
 import { DownloadIcon } from './ui/icons';
@@ -131,6 +132,24 @@ export function StaticQrGenerator() {
   useEffect(() => {
     const form = formRef.current;
     if (!form) return;
+    const [navigation] = performance.getEntriesByType('navigation');
+    if (navigation instanceof PerformanceNavigationTiming && navigation.type === 'back_forward') {
+      // Browsers restore form controls on history navigation. Keep the fresh default state so a
+      // discarded or completed transfer cannot reappear.
+      form.querySelectorAll<HTMLInputElement>('input').forEach(input => {
+        if (input.type === 'radio' || input.type === 'checkbox') {
+          input.checked = input.defaultChecked;
+        } else if (input.type !== 'button' && input.type !== 'submit') {
+          input.value = input.defaultValue;
+        }
+      });
+      form.querySelectorAll<HTMLSelectElement>('select').forEach(select => {
+        [...select.options].forEach(option => {
+          option.selected = option.defaultSelected;
+        });
+      });
+      return;
+    }
     const addressInput = form.querySelector<HTMLInputElement>('input[name="destination"]');
     if (addressInput) setAddress(addressInput.value);
     const checkedMode = form.querySelector<HTMLInputElement>('input[name="code-type"]:checked');
@@ -143,6 +162,33 @@ export function StaticQrGenerator() {
     const existingSize = sizeSelect ? Number(sizeSelect.value) : Number.NaN;
     if (isQrSize(existingSize)) setSize(existingSize);
   }, []);
+
+  const clearPreview = () => setPreview(null);
+  const resetQrOptions = () => {
+    setFormat(DEFAULT_FORMAT);
+    setSize(DEFAULT_SIZE);
+  };
+  const invalidateExport = () => {
+    exportToken.current += 1;
+    setExporting(false);
+    setExportError(null);
+  };
+  const cancelPendingExport = () => {
+    exportToken.current += 1;
+  };
+
+  const { addressHidden, entryError, draftPanel, entryPanel, onAddressChange, onModeChange } =
+    useEditableDraft({
+      address,
+      mode,
+      formRef,
+      setAddress,
+      setMode,
+      resetQrOptions,
+      clearPreview,
+      invalidateExport,
+      cancelPendingExport,
+    });
 
   useEffect(() => {
     if (exporting || !restoreDownloadFocus.current) return;
@@ -190,7 +236,8 @@ export function StaticQrGenerator() {
   );
 
   const key = requestKey(mode, address);
-  const validation = validateAddress(address);
+  const shownAddress = addressHidden ? '' : address;
+  const validation = validateAddress(shownAddress);
   let visible: VisiblePreview;
   if (mode === 'editable') {
     visible = { kind: 'editable' };
@@ -258,23 +305,6 @@ export function StaticQrGenerator() {
     const active = document.activeElement;
     if (!active || active === document.body) retryButtonRef.current?.focus();
   }, [visible.kind]);
-
-  const invalidateExport = () => {
-    exportToken.current += 1;
-    setExporting(false);
-    setExportError(null);
-  };
-
-  const handleAddressChange = (next: string) => {
-    setAddress(next);
-    invalidateExport();
-  };
-
-  const handleModeChange = (next: string) => {
-    if (next !== 'static' && next !== 'editable') return;
-    setMode(next);
-    invalidateExport();
-  };
 
   const handleFormatChange = (next: string) => {
     if (!isQrFormat(next)) return;
@@ -356,7 +386,9 @@ export function StaticQrGenerator() {
       ? visible.message
       : mode === 'static' && visible.kind === 'capacity'
         ? CAPACITY_MESSAGE
-        : undefined;
+        : mode === 'editable'
+          ? (entryError ?? undefined)
+          : undefined;
 
   let badge = 'Preview';
   let badgeTone: Tone = 'neutral';
@@ -461,12 +493,13 @@ export function StaticQrGenerator() {
         description="Choose how the code behaves, then enter the website address it should open."
         className="generator__form"
       >
+        {draftPanel}
         <div className="generator__form-fields" ref={formRef}>
           <RadioGroup
             legend="Code type"
             name="code-type"
             value={mode}
-            onChange={handleModeChange}
+            onChange={onModeChange}
             options={MODE_OPTIONS}
           />
           <TextField
@@ -478,11 +511,13 @@ export function StaticQrGenerator() {
             autoCapitalize="none"
             spellCheck={false}
             placeholder="https://example.com/menu"
-            value={address}
-            onChange={event => handleAddressChange(event.target.value)}
+            value={shownAddress}
+            readOnly={addressHidden}
+            onChange={event => onAddressChange(event.target.value)}
             hint="Use a full http:// or https:// address. The address stays in this browser."
             error={fieldError}
           />
+          {entryPanel}
           <Select
             label="Download format"
             name="format"

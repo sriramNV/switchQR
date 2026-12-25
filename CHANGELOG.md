@@ -49,4 +49,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Lifecycle CI reads the exact Node version from `.node-version` and installs Playwright Chromium and its system dependencies after the frozen pnpm install. Browser checks run on pushes and pull requests.
 - The root, web, API and shared package guides document workspace commands, build outputs and package boundaries.
-- The owner starts each development phase manually. CI runs the workspace and packaged checks directly through pnpm.
+**Editable draft and demo entry.** The feature carries one eligible address through explicit `/login/` or `/signup/` demo entry and a one-time, session-checked return, with strict versioned draft records, marker rechecks on focus/pageshow, draft discard cleanup, and hosted hiding of the entry routes. Review verdict: Approve. [Spec 0007](docs/specs/0007-editable-draft-demo-entry.md) [Review](docs/reviews/2026-12-25-main-3.md)# Changelog

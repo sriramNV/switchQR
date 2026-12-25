@@ -8,9 +8,9 @@ To build just the web workspace and its dependencies, run `pnpm --filter '@switc
 
 Keep page rendering compatible with the static export. For runtime data, make requests from the browser to NestJS. Keep private settings in the API and use the root export test to check the browser boundary.
 
-Use `DemoEntryLink` to show demo navigation only when the demo session marker responds. Workspace requests use the same origin and the server manages session ownership.
+Use `DemoEntryLink` to show demo navigation only when the demo session marker responds. Workspace requests use the same origin and the server manages session ownership. The generator shows demo entry, `/login/` and `/signup/` only when the marker responds; the shared [entry view](components/demo-entry-view.tsx) owns explicit personal entry. Hosted delivery hides both routes.
 
-Keep the Static address in [generator](components/static-qr-generator.tsx) memory. Never send it to demo entry, storage or diagnostics. Load the [encoder](lib/qr-encoder.ts) with the page so the first preview and download work offline. Use the same SVG with its white margin for preview and both export formats. Discard pending exports when the address, mode, format or size changes.
+Keep the Static address in [generator](components/static-qr-generator.tsx) memory. Never send it to demo entry, storage or diagnostics. Only an explicit Sign up or Log in action in Editable mode writes the versioned `sessionStorage` draft in [editable draft](lib/editable-draft.ts). Consume it once on return and clear leftovers with [draft cleanup](components/draft-cleanup.tsx). Load the [encoder](lib/qr-encoder.ts) with the page so the first preview and download work offline. Use the same SVG with its white margin for preview and both export formats. Discard pending exports when the address, mode, format or size changes.
 
 Keep the enlarged QR dialog close action visible. Give its scrollable content a labeled keyboard focus stop and a visible focus outline.
 

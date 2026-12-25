@@ -28,8 +28,15 @@ import {
 
 function requestedWorkspace(body: unknown): WorkspaceKind {
   if (typeof body === 'object' && body !== null && !Array.isArray(body)) {
-    const workspace = (body as { workspace?: unknown }).workspace;
-    if (workspace === 'personal' || workspace === 'sample') return workspace;
+    const record = body as Record<string, unknown>;
+    const keys = Object.keys(record);
+    if (
+      keys.length === 1 &&
+      keys[0] === 'workspace' &&
+      (record.workspace === 'personal' || record.workspace === 'sample')
+    ) {
+      return record.workspace;
+    }
   }
   throw invalid('Choose a workspace to enter.');
 }

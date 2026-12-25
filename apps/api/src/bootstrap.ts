@@ -55,7 +55,9 @@ export async function startServer(
     app.use(
       serveSite(
         publicDirectory,
-        config.mode === 'hosted' ? { hiddenPaths: ['/demo', '/workspace'] } : {},
+        config.mode === 'hosted'
+          ? { hiddenPaths: ['/demo', '/workspace', '/login', '/signup'] }
+          : {},
       ),
     );
     app.useGlobalFilters(new NotFoundFilter(publicDirectory));

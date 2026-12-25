@@ -311,6 +311,64 @@ describe('foundation Docker package', () => {
       await browser?.close();
     });
 
+    const entryJourneys = [
+      {
+        label: 'Sign up',
+        stage: 'signup',
+        path: '/signup/',
+        heading: 'Sign up for your editable draft',
+      },
+      {
+        label: 'Log in',
+        stage: 'login',
+        path: '/login/',
+        heading: 'Log in to your editable draft',
+      },
+    ];
+    for (const journey of entryJourneys) {
+      test(`AC-1, AC-2, AC-3, AC-4 the packaged demo carries a ${journey.stage} draft to review without creating a code`, async t => {
+        // The demo checks the Origin header against PUBLIC_ORIGIN (http://localhost:3000).
+        const page = await browser.newPage({ baseURL: 'http://localhost:3000' });
+        t.after(() => page.close());
+        const destination = 'https://example.com/菜单?lang=中文#top';
+        const codes = async () =>
+          (await page.evaluate(async () => (await fetch('/api/workspace')).json())).codes.length;
+        await page.goto('/');
+        await page.getByRole('textbox', { name: 'Website address' }).fill(destination);
+        await page.getByRole('radio', { name: /^Editable/ }).check();
+        await page.getByRole('button', { name: journey.label, exact: true }).click();
+        await page.waitForURL(url => url.pathname === journey.path);
+        await page.getByRole('heading', { name: journey.heading }).waitFor();
+        assert.equal((await page.locator('body').innerText()).includes('example.com'), false);
+        const stored = await page.evaluate(() =>
+          JSON.parse(sessionStorage.getItem('switchqr.editable.website.v1')),
+        );
+        assert.equal(stored.destination, destination);
+        assert.equal(stored.stage, journey.stage);
+        await page.getByRole('button', { name: 'Enter demo workspace' }).click();
+        await page.waitForURL(url => url.pathname === '/');
+        await page
+          .getByRole('heading', { name: 'Use this destination for your editable QR?' })
+          .waitFor();
+        assert.equal(
+          await page.getByRole('textbox', { name: 'Website address' }).inputValue(),
+          destination,
+        );
+        assert.equal(await page.locator('.draft-review__host').innerText(), 'example.com');
+        assert.equal(await page.getByRole('button', { name: 'Download QR' }).isDisabled(), true);
+        assert.equal(await codes(), 0);
+        await page.getByRole('button', { name: 'Confirm destination' }).click();
+        await page
+          .getByRole('heading', { name: 'Destination confirmed. No QR code has been created.' })
+          .waitFor();
+        assert.equal(await codes(), 0);
+        assert.equal(
+          await page.evaluate(() => sessionStorage.getItem('switchqr.editable.website.v1')),
+          null,
+        );
+      });
+    }
+
     const pages = [
       {
         path: '/',

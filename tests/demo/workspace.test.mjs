@@ -61,7 +61,8 @@ async function startWorkspaceServer(
     child.kill();
     await exited;
   };
-  for (let attempt = 0; attempt < 100; attempt++) {
+  const deadline = Date.now() + 15_000;
+  while (Date.now() < deadline) {
     if (child.exitCode !== null || child.signalCode !== null) break;
     const response = await fetch(origin + '/health').catch(() => undefined);
     if (response?.ok) {
@@ -72,11 +73,11 @@ async function startWorkspaceServer(
     await delay(50);
   }
   await stop();
-  assert.fail('Demo server did not start');
+  assert.fail(`Demo server did not start (exit ${child.exitCode ?? child.signalCode})`);
 }
 
 describe('Demo workspace', () => {
-  test('AC-3 AC-4 HTTP boundaries protect profiles and return route errors', async t => {
+  test('AC-2 AC-3 AC-4 HTTP boundaries protect profiles and return route errors', async t => {
     const directory = await mkdtemp(join(tmpdir(), 'switchqr-http-'));
     let stop;
     t.after(async () => {
@@ -104,7 +105,26 @@ describe('Demo workspace', () => {
     assert.equal(marker.status, 204);
     assert.equal(marker.headers.get('cache-control'), 'no-store');
     assert.equal((await request('/api/workspace')).status, 401);
+    assert.equal(
+      (
+        await fetch(origin + '/api/demo/session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ workspace: 'personal' }),
+        })
+      ).status,
+      403,
+    );
     assert.equal((await request('/api/demo/session', 'POST', { workspace: 'other' })).status, 400);
+    assert.equal(
+      (await request('/api/demo/session', 'POST', { workspace: 'personal', extra: true })).status,
+      400,
+    );
+    assert.equal((await request('/api/demo/session', 'POST', [])).status, 400);
+    assert.equal((await request('/api/demo/session', 'POST', null)).status, 400);
+    const anonymousLeave = await request('/api/demo/session', 'DELETE');
+    assert.equal(anonymousLeave.status, 204);
+    assert.match(anonymousLeave.headers.get('set-cookie'), /switchqr_demo_session=;/);
     assert.equal(
       (
         await request(
@@ -123,7 +143,11 @@ describe('Demo workspace', () => {
     const setCookie = entry.headers.get('set-cookie');
     assert.match(setCookie, /HttpOnly/i);
     assert.match(setCookie, /SameSite=Strict/i);
+    assert.match(setCookie, /Path=\//i);
+    assert.match(setCookie, /Max-Age=28800/i);
+    assert.doesNotMatch(setCookie, /Secure/i);
     const cookie = setCookie.split(';')[0];
+    assert.equal((await request('/api/demo/session', 'GET', undefined, cookie)).status, 204);
     const personalProfile = (await entry.json()).profile;
     assert.equal(
       (await request('/api/workspace', 'GET', undefined, 'switchqr_demo_session=invalid')).status,
@@ -195,10 +219,9 @@ describe('Demo workspace', () => {
         .displayName,
       sampleProfile.displayName,
     );
-    assert.equal(
-      (await request('/api/demo/session', 'DELETE', undefined, sampleCookie)).status,
-      204,
-    );
+    const leave = await request('/api/demo/session', 'DELETE', undefined, sampleCookie);
+    assert.equal(leave.status, 204);
+    assert.match(leave.headers.get('set-cookie'), /switchqr_demo_session=;/);
     assert.equal((await request('/api/workspace', 'GET', undefined, sampleCookie)).status, 401);
     assert.deepEqual(await (await request('/health')).json(), { status: 'ok' });
     const api = await request('/api/unknown');
@@ -221,10 +244,17 @@ describe('Demo workspace', () => {
     });
     await mkdir(join(directory, 'demo'), { recursive: true });
     await mkdir(join(directory, 'workspace'), { recursive: true });
+    await mkdir(join(directory, 'login'), { recursive: true });
+    await mkdir(join(directory, 'signup'), { recursive: true });
     await Promise.all(
-      ['index.html', '404.html', 'demo/index.html', 'workspace/index.html'].map(file =>
-        writeFile(join(directory, file), file),
-      ),
+      [
+        'index.html',
+        '404.html',
+        'demo/index.html',
+        'workspace/index.html',
+        'login/index.html',
+        'signup/index.html',
+      ].map(file => writeFile(join(directory, file), file)),
     );
     const origin = `http://127.0.0.1:${await freePort()}`;
     stop = await startWorkspaceServer(directory, origin, 'apps/api/dist/hosted/main.hosted.js', {
@@ -252,6 +282,17 @@ describe('Demo workspace', () => {
       '/%77orkspace/index.html',
       '/workspace/index.html',
       '//workspace/index.html',
+      '/login',
+      '/login/',
+      '/login/index.html',
+      '//login/index.html',
+      '/%6cogin/index.html',
+      '/signup',
+      '/signup/',
+      '/signup/index.html',
+      '//signup/index.html',
+      '/signup//',
+      '/signup//index.html',
     ]) {
       const response = await fetch(origin + path, { redirect: 'manual' });
       assert.equal(response.status, 404, path);

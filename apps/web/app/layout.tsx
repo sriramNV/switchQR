@@ -2,6 +2,7 @@ import { healthPath } from '@switchqr/shared';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { DemoEntryLink } from '../components/demo-entry-link';
+import { DraftCleanup } from '../components/draft-cleanup';
 import './styles.css';
 
 export const metadata: Metadata = {
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>
+        <DraftCleanup />
         <header className="site-header">
           <Wordmark />
         </header>

@@ -1,20 +1,7 @@
 'use client';
 
-import { demoSessionPath } from '@switchqr/shared';
 import { useEffect, useState, type ReactNode } from 'react';
-
-let availability: Promise<boolean> | undefined;
-
-function demoAvailable(): Promise<boolean> {
-  availability ??= fetch(demoSessionPath, {
-    method: 'GET',
-    credentials: 'same-origin',
-    cache: 'no-store',
-  })
-    .then(response => response.status === 204)
-    .catch(() => false);
-  return availability;
-}
+import { checkDemoAvailability } from '../lib/demo-availability';
 
 /** Renders the demo link only when the demo marker endpoint answers. */
 export function DemoEntryLink({
@@ -28,8 +15,8 @@ export function DemoEntryLink({
 
   useEffect(() => {
     let active = true;
-    void demoAvailable().then(value => {
-      if (active) setAvailable(value);
+    void checkDemoAvailability().then(result => {
+      if (active) setAvailable(result === 'available');
     });
     return () => {
       active = false;

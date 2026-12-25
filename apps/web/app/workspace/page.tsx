@@ -267,14 +267,12 @@ function WorkspaceView({
                 required
               />
               {conflict && (
-                <div role="alert">
-                  <Notice tone="warning" title="Workspace changed">
-                    {formError} The name was not saved.{' '}
-                    <Button ref={reloadRef} variant="quiet" onClick={onExpired}>
-                      Reload workspace
-                    </Button>
-                  </Notice>
-                </div>
+                <Notice tone="warning" title="Workspace changed">
+                  {formError} The name was not saved.{' '}
+                  <Button ref={reloadRef} variant="quiet" onClick={onExpired}>
+                    Reload workspace
+                  </Button>
+                </Notice>
               )}
               {formError && !conflict && (
                 <Notice tone="error" title="Display name not saved">
@@ -282,11 +280,9 @@ function WorkspaceView({
                 </Notice>
               )}
               {saved && (
-                <div role="status">
-                  <Notice tone="success" title="Display name saved">
-                    Your new name is stored for this workspace.
-                  </Notice>
-                </div>
+                <Notice tone="success" title="Display name saved">
+                  Your new name is stored for this workspace.
+                </Notice>
               )}
               <div className="workspace-form__actions">
                 <Button type="submit" variant="primary" loading={saving} disabled={conflict}>

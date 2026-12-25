@@ -23,13 +23,24 @@ Let a guest enter a URL on `/`, compare Static and Editable, and download a work
 - [x] Document it: [Changelog](../../CHANGELOG.md#unreleased) · [Operating instructions](../../README.md#static-website-qr)
 - [x] Reconcile scope and evidence: [Web guide](../../apps/web/AGENTS.md) · [Project guide](../../AGENTS.md)
 
-### 7. Editable draft and demo entry · planned · needs a decision
+<a id="editable-draft-and-demo-entry"></a>
 
-Keep an eligible website draft through login or signup. Make demo entry explicit and ask for confirmation on return. (basis: Brief §4. The draft lifetime and return flow need a decision)
+### 7. Editable draft and demo entry · in progress
+
+Keep an eligible website draft through login or signup. Make demo entry explicit and ask for confirmation on return. (basis: Brief §4)
 
 **Done when:** The visitor sees the restored draft and a clear demo badge without a password prompt. Preview downloads stay blocked until creation. Completion, abandonment and expiry clear the draft.
 
-- [ ] Design it (spec): `/architect editable draft and demo entry`
+- [x] Design it (spec): [0007 Editable draft and demo entry](../specs/0007-editable-draft-demo-entry.md) · [Acceptance criteria](../specs/0007-editable-draft-demo-entry.md#requirements) · [Build plan](../specs/0007-editable-draft-demo-entry.md#build-plan)
+- [x] Build it: `/develop editable draft and demo entry`
+  - [x] Carry one eligible address through explicit demo entry and return for confirmation (AC-1 through AC-3).
+  - [x] Handle expiry, abandonment, failed requests, session changes and hosted exclusion (AC-4, AC-5).
+  - [x] Cover both paths, Static privacy and accessible layouts in browser and packaged checks (AC-1 through AC-6).
+- [x] Verify it: [Editable draft and demo entry verification](../specs/0007-editable-draft-demo-entry/verify.md)
+- [x] Test it: [Unit and browser checks](../../tests/editable-draft/editable-draft.test.mjs)
+- [x] Review it with a fresh model: `/check review editable draft and demo entry` · [findings](../reviews/2026-12-25-main-3.md)
+- [x] Document it: /document editable draft and demo entry
+- [x] Reconcile scope and evidence: /sync
 
 ### 8. Create an editable code · planned · needs a decision
 
