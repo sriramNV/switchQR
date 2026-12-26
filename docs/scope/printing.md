@@ -25,7 +25,7 @@ Let a guest enter a URL on `/`, compare Static and Editable, and download a work
 
 <a id="editable-draft-and-demo-entry"></a>
 
-### 7. Editable draft and demo entry · in progress
+### 7. Editable draft and demo entry · done
 
 Keep an eligible website draft through login or signup. Make demo entry explicit and ask for confirmation on return. (basis: Brief §4)
 
